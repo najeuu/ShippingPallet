@@ -1,0 +1,911 @@
+﻿@model ShippingPalletSystem.ViewModels.PalletDetailViewModel
+@{
+    ViewData["Title"] = $"Pallet {Model.PalletNo}";
+}
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<style>
+    :root {
+        --primary: #0A8276;
+        --primary-light: #0ea593;
+        --primary-dark: #08685e;
+    }
+
+    .bg-teal {
+        background: linear-gradient(135deg, var(--primary-dark), var(--primary)) !important;
+    }
+
+    .detail-wrapper {
+        max-width: 1200px;
+        margin: 15px auto;
+        padding: 0 12px;
+    }
+
+    .info-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        border: 2px solid var(--primary);
+        border-radius: 10px;
+        padding: 18px;
+        box-shadow: 0 3px 10px rgba(10,130,118,0.08);
+    }
+
+    .stat-box {
+        background: white;
+        border-radius: 10px;
+        padding: 14px 12px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        height: 100%;
+        border: 1px solid #e8f5f3;
+    }
+
+        .stat-box strong {
+            font-size: 0.75rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .stat-box .value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+
+            .stat-box .value small {
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: #495057;
+            }
+
+    .status-text {
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 6px 14px;
+        border-radius: 6px;
+        background: #e8f5f3;
+        color: var(--primary-dark);
+        display: inline-block;
+        border: 1px solid var(--primary-light);
+    }
+
+    .status-closed {
+        background: #ffebee;
+        color: #c62828;
+        border: 1px solid #ef9a9a;
+    }
+
+    .contributor-badge {
+        background: #e8f5f3;
+        color: var(--primary-dark);
+        border: 1.5px solid var(--primary-light);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        margin: 2px 4px 2px 0;
+        display: inline-block;
+    }
+
+    .section-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--primary);
+    }
+
+    table.detail-table {
+        font-size: 0.85rem;
+    }
+
+        table.detail-table thead th {
+            padding: 10px 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        table.detail-table tbody td {
+            padding: 10px 8px;
+            vertical-align: middle;
+        }
+
+        table.detail-table tbody tr:hover {
+            background-color: #f0f8f7;
+        }
+
+    .btn-action {
+        padding: 4px 8px;
+        font-size: 0.8rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 4px;
+        justify-content: center;
+    }
+
+    .btn-teal {
+        background: var(--primary);
+        border: none;
+        color: white;
+    }
+
+        .btn-teal:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+    .tu-display {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        background: #e8f5f3;
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--primary-light);
+        display: inline-block;
+    }
+
+    .btn-unclose {
+        background: #ffc107;
+        border: none;
+        color: #212529;
+    }
+
+        .btn-unclose:hover {
+            background: #ffca2c;
+            color: #212529;
+        }
+
+    /* Toast Notification Styles */
+    .toast-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 280px;
+        max-width: 380px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        overflow: hidden;
+        animation: slideInRight 0.3s ease-out;
+    }
+
+        .toast-notification.hiding {
+            animation: slideOutRight 0.3s ease-out forwards;
+        }
+
+    @@keyframes slideInRight {
+        from
+
+    {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    }
+
+    @@keyframes slideOutRight {
+        from
+
+    {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+
+    }
+
+    .toast-header-custom {
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+        .toast-header-custom.success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .toast-header-custom.error {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+
+        .toast-header-custom.warning {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            color: #212529;
+        }
+
+    .toast-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+        .toast-title i {
+            font-size: 1rem;
+        }
+
+    .toast-close {
+        background: transparent;
+        border: none;
+        color: inherit;
+        font-size: 1.1rem;
+        cursor: pointer;
+        padding: 0;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: background 0.2s;
+    }
+
+        .toast-close:hover {
+            background: rgba(0,0,0,0.1);
+        }
+
+    .toast-body-custom {
+        padding: 12px 14px;
+        font-size: 0.8rem;
+        line-height: 1.4;
+        color: #333;
+    }
+
+    .toast-progress {
+        height: 3px;
+        background: rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .toast-progress-bar {
+        height: 100%;
+        background: rgba(255,255,255,0.5);
+        animation: progressBar 5s linear forwards;
+    }
+
+    @@keyframes progressBar {
+        from
+
+    {
+        width: 100%;
+    }
+
+    to {
+        width: 0%;
+    }
+
+    }
+
+    @@media (max-width: 768px) {
+        .toast-notification
+
+    {
+        right: 10px;
+        left: 10px;
+        min-width: auto;
+        max-width: calc(100% - 20px);
+    }
+
+    .detail-wrapper {
+        padding: 0 8px;
+        margin: 10px auto;
+    }
+
+    .info-card {
+        padding: 12px;
+    }
+
+    .stat-box {
+        padding: 10px 8px;
+    }
+
+        .stat-box .value {
+            font-size: 1.3rem;
+        }
+
+        .stat-box strong {
+            font-size: 0.7rem;
+        }
+
+    table.detail-table {
+        font-size: 0.75rem;
+    }
+
+        table.detail-table thead th,
+        table.detail-table tbody td {
+            padding: 8px 4px;
+        }
+
+        table.detail-table thead th {
+            font-size: 0.7rem;
+        }
+
+    }
+</style>
+
+<div class="detail-wrapper">
+    <div class="card border-0 shadow">
+        <div class="card-header bg-teal text-white d-flex justify-content-between align-items-center py-2 px-3">
+            <h5 class="mb-0 fw-bold" style="font-size: 1rem;">PALLET @Model.PalletNo</h5>
+            <a asp-action="Index" class="btn btn-light btn-sm">Back</a>
+        </div>
+
+        <div class="card-body p-3">
+            <div class="info-card mb-3">
+                <div class="row g-3">
+                    <div class="col-lg-7">
+                        <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+                            <h4 class="mb-0" style="font-size: 1.3rem;">
+                                Pallet <span class="text-primary fw-bold">@Model.PalletNo</span>
+                            </h4>
+                            <span class="status-text @(Model.Status == "Closed" ? "status-closed" : "")">
+                                @(Model.Status == "Open" ? "OPEN" : "CLOSED")
+                            </span>
+                            <div class="tu-display">
+                                TU: <strong>@Model.TransportationUnit</strong>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6 col-md-3">
+                                <div class="stat-box">
+                                    <strong>Total Lots</strong>
+                                    <div class="value">@Model.TotalLots</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="stat-box">
+                                    <strong>Total Boxes</strong>
+                                    <div class="value">@Model.TotalBoxes box@(Model.TotalBoxes > 1 ? "es" : "")</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="stat-box">
+                                    <strong>Created</strong>
+                                    <div class="value">
+                                        @Model.CreatedAt.ToString("dd-MM-yyyy")<br>
+                                        <small>@Model.CreatedAt.ToString("HH:mm")</small>
+                                    </div>
+                                </div>
+                            </div>
+                            @if (Model.Status == "Closed" && Model.ClosedAt.HasValue)
+                            {
+                                <div class="col-6 col-md-3">
+                                    <div class="stat-box">
+                                        <strong>Closed</strong>
+                                        <div class="value">
+                                            @Model.ClosedAt.Value.ToString("dd-MM-yyyy")<br>
+                                            <small>@Model.ClosedAt.Value.ToString("HH:mm")</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        @if (Model.Contributors.Any())
+                        {
+                            <div>
+                                <strong class="text-muted small d-block mb-1" style="font-size: 0.75rem;">Contributors:</strong>
+                                @foreach (var c in Model.Contributors)
+                                {
+                                    <span class="contributor-badge">@c</span>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="d-flex flex-column gap-2 h-100 justify-content-center">
+                            @if (Model.Status == "Open")
+                            {
+                                <a asp-action="QuickScan" asp-route-palletNo="@Model.PalletNo"
+                                   class="btn btn-teal">
+                                    <i class="bi bi-plus-circle me-1"></i>Add More Lots
+                                </a>
+                                <button type="button" class="btn btn-warning"
+                                        data-bs-toggle="modal" data-bs-target="#closeModal">
+                                    <i class="bi bi-lock-fill me-1"></i>Close Pallet
+                                </button>
+                            }
+                            else
+                            {
+                                <div class="alert alert-secondary text-center py-3 mb-2">
+                                    <strong>Pallet Closed</strong>
+                                    @if (!string.IsNullOrEmpty(Model.ClosedBy))
+                                    {
+                                        <br>
+                                        <small class="text-muted">by @Model.ClosedBy</small>
+                                    }
+                                </div>
+                                <button type="button" class="btn btn-unclose"
+                                        data-bs-toggle="modal" data-bs-target="#uncloseModal">
+                                    <i class="bi bi-unlock-fill me-1"></i>Unclose Pallet
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">
+                LOT ENTRIES
+                <span class="badge bg-primary ms-1" style="font-size: 0.75rem;">
+                    @Model.TotalLots lot@(Model.TotalLots > 1 ? "s" : "") • @Model.TotalBoxes box@(Model.TotalBoxes > 1 ? "es" : "")
+                </span>
+            </div>
+
+            <div class="table-responsive rounded-3 shadow-sm border">
+                <table class="table table-hover detail-table mb-0">
+                    <thead class="text-white" style="background: linear-gradient(90deg, var(--primary-dark), var(--primary));">
+                        <tr>
+                            <th style="width: 50px;">No</th>
+                            <th style="width: 120px;">Time</th>
+                            <th style="width: 100px;">Badge</th>
+                            <th style="width: 180px;">Full Name</th>
+                            <th style="width: 100px;">Dest</th>
+                            <th style="width: 90px; text-align:center;">Qty Box</th>
+                            <th>Lot No</th>
+                            @if (Model.Status == "Open")
+                            {
+                                <th style="width: 100px;">Action</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.LotEntries.Any())
+                        {
+                            <tr>
+                                <td colspan="@(Model.Status == "Open" ? 8 : 7)" class="text-center py-4 text-muted">
+                                    Belum ada lot di pallet ini
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            var no = 0;
+                            @foreach (var lot in Model.LotEntries.OrderByDescending(x => x.CheckOutTime))
+                            {
+                                no++;
+                                <tr id="lot-row-@lot.Id">
+                                    <td class="text-center fw-bold">@no</td>
+                                    <td class="text-center">
+                                        <div class="small text-muted">@lot.CheckOutTime.ToString("dd-MM-yyyy")</div>
+                                        <div class="fw-bold text-primary">@lot.CheckOutTime.ToString("HH:mm:ss")</div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="contributor-badge">@lot.BadgeNo</span>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var fullName = lot.Employee?.FullName?.Trim();
+                                            var windowsUser = lot.Employee?.WindowsUserName?.Split('\\').LastOrDefault()?.Trim();
+                                            var displayName = !string.IsNullOrEmpty(fullName)
+                                            ? fullName
+                                            : (!string.IsNullOrEmpty(windowsUser) ? windowsUser : "—");
+                                        }
+                                        <span class="fw-medium">@displayName</span>
+                                    </td>
+                                    <td>@lot.Destination</td>
+                                    <td class="text-center fw-bold text-primary">
+                                        @lot.QtyBox box@(lot.QtyBox > 1 ? "es" : "")
+                                    </td>
+                                    <td class="fw-bold text-primary">@lot.LotNo</td>
+                                    @if (Model.Status == "Open")
+                                    {
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-warning btn-action"
+                                                        onclick="editLot(@lot.Id, '@lot.LotNo', '@lot.Destination', @lot.QtyBox)"
+                                                        title="Edit">
+                                                    <i class="bi bi-pencil-fill"></i>
+                                                </button>
+                                                @* Tombol delete selalu muncul, tapi cek permission saat diklik *@
+                                                <button class="btn btn-danger btn-action"
+                                                        onclick="deleteLot(@lot.Id, '@lot.LotNo')"
+                                                        title="Delete">
+                                                    <i class="bi bi-trash-fill"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CLOSE PALLET -->
+<div class="modal fade" id="closeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h6 class="modal-title fw-bold">Tutup Pallet @Model.PalletNo ?</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Yakin ingin <strong>menutup pallet</strong> ini?<br>Setelah ditutup tidak bisa tambah lot lagi.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-warning btn-sm" id="btnClosePallet">Ya, Tutup Sekarang</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL UNCLOSE PALLET -->
+<div class="modal fade" id="uncloseModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h6 class="modal-title fw-bold">🔓 Unclose Pallet @Model.PalletNo</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>Perhatian!</strong><br>
+                    Membuka kembali pallet yang sudah ditutup memerlukan <strong>izin khusus</strong>.
+                </div>
+                <p class="mb-0">
+                    Anda yakin ingin membuka kembali pallet ini?<br>
+                    Pallet akan kembali berstatus <span class="badge bg-success">OPEN</span> dan bisa menerima lot baru.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-warning btn-sm" id="btnUnclosePallet">
+                    <i class="bi bi-unlock-fill me-1"></i>Ya, Buka Kembali
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDIT LOT -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h6 class="modal-title fw-bold">Edit Lot</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editLotId" />
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Lot Number</label>
+                    <input type="text" id="editLotNo" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Destination</label>
+                    <input type="text" id="editDestination" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Qty Box</label>
+                    <input type="number" id="editQtyBox" class="form-control" min="1" max="999" required />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-warning btn-sm" id="btnSaveEdit">
+                    <i class="bi bi-check-circle me-1"></i>Simpan Perubahan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DELETE LOT CONFIRMATION -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h6 class="modal-title fw-bold">🗑️ Hapus Lot</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>Peringatan!</strong><br>
+                    Tindakan ini tidak dapat dibatalkan.
+                </div>
+                <p class="mb-0">
+                    Yakin ingin menghapus lot <strong id="deleteLotNoText"></strong>?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btnConfirmDelete">
+                    <i class="bi bi-trash-fill me-1"></i>Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="closeForm" asp-action="ClosePallet" asp-controller="Loading" method="post">
+    <input type="hidden" name="PalletNo" value="@Model.PalletNo" />
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script type="text/javascript">
+        const token = document.querySelector('[name="__RequestVerificationToken"]').value;
+        const currentPalletNo = '@Model.PalletNo';
+        let editModal;
+        let deleteModal;
+        let currentDeleteLotId = null;
+        let currentDeleteLotNo = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            editModal = new bootstrap.Modal(document.getElementById('editModal'));
+            deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        });
+
+        // FUNGSI UNTUK MENAMPILKAN TOAST NOTIFICATION
+        function showToast(type, message) {
+            const toastContainer = document.createElement('div');
+            toastContainer.className = 'toast-notification';
+
+            const typeConfig = {
+                success: {
+                    headerClass: 'success',
+                    icon: 'bi-check-circle-fill',
+                    title: 'Berhasil!'
+                },
+                error: {
+                    headerClass: 'error',
+                    icon: 'bi-x-circle-fill',
+                    title: 'Gagal!'
+                },
+                warning: {
+                    headerClass: 'warning',
+                    icon: 'bi-exclamation-triangle-fill',
+                    title: 'Perhatian!'
+                }
+            };
+
+            const config = typeConfig[type] || typeConfig.success;
+
+            toastContainer.innerHTML = `
+                <div class="toast-header-custom ${config.headerClass}">
+                    <div class="toast-title">
+                        <i class="bi ${config.icon}"></i>
+                        <span>${config.title}</span>
+                    </div>
+                    <button class="toast-close" onclick="this.closest('.toast-notification').remove()">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+                <div class="toast-body-custom">${message}</div>
+                <div class="toast-progress">
+                    <div class="toast-progress-bar"></div>
+                </div>
+            `;
+
+            document.body.appendChild(toastContainer);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                toastContainer.classList.add('hiding');
+                setTimeout(() => toastContainer.remove(), 300);
+            }, 5000);
+        }
+
+        function editLot(lotId, lotNo, destination, qtyBox) {
+            document.getElementById('editLotId').value = lotId;
+            document.getElementById('editLotNo').value = lotNo;
+            document.getElementById('editDestination').value = destination;
+            document.getElementById('editQtyBox').value = qtyBox || 1;
+            editModal.show();
+        }
+
+        function deleteLot(lotId, lotNo) {
+            currentDeleteLotId = lotId;
+            currentDeleteLotNo = lotNo;
+            document.getElementById('deleteLotNoText').textContent = lotNo;
+            deleteModal.show();
+        }
+
+        // HANDLER UNTUK KONFIRMASI DELETE
+        document.getElementById('btnConfirmDelete')?.addEventListener('click', async () => {
+            if (!currentDeleteLotId) return;
+
+            const btn = document.getElementById('btnConfirmDelete');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menghapus...';
+
+            try {
+                const formData = new FormData();
+                formData.append('lotId', currentDeleteLotId);
+                formData.append('__RequestVerificationToken', token);
+
+                const response = await fetch('/Loading/DeleteLot', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    deleteModal.hide();
+                    showToast('success', result.message);
+
+                    // Fade out row dan reload
+                    const row = document.getElementById('lot-row-' + currentDeleteLotId);
+                    if (row) {
+                        row.style.transition = 'all 0.3s';
+                        row.style.backgroundColor = '#ffebee';
+                        row.style.opacity = '0';
+                        setTimeout(() => location.reload(), 800);
+                    } else {
+                        setTimeout(() => location.reload(), 1500);
+                    }
+                } else {
+                    deleteModal.hide();
+                    showToast('error', result.message);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-trash-fill me-1"></i>Ya, Hapus';
+                }
+            } catch (err) {
+                console.error('Error:', err);
+                deleteModal.hide();
+                showToast('error', 'Koneksi error. Silakan coba lagi.');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-trash-fill me-1"></i>Ya, Hapus';
+            }
+
+            currentDeleteLotId = null;
+            currentDeleteLotNo = null;
+        });
+
+        // SAVE EDIT LOT
+        document.getElementById('btnSaveEdit')?.addEventListener('click', async () => {
+            const lotId = document.getElementById('editLotId').value;
+            const newLotNo = document.getElementById('editLotNo').value.trim();
+            const newDestination = document.getElementById('editDestination').value.trim();
+            const newQtyBox = parseInt(document.getElementById('editQtyBox').value);
+
+            if (!newLotNo) {
+                showToast('warning', 'Lot No tidak boleh kosong!');
+                return;
+            }
+
+            if (isNaN(newQtyBox) || newQtyBox < 1) {
+                showToast('warning', 'Qty Box harus minimal 1!');
+                return;
+            }
+
+            const btn = document.getElementById('btnSaveEdit');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+            try {
+                const formData = new FormData();
+                formData.append('lotId', lotId);
+                formData.append('newLotNo', newLotNo);
+                formData.append('newDestination', newDestination);
+                formData.append('newQtyBox', newQtyBox);
+                formData.append('__RequestVerificationToken', token);
+
+                const response = await fetch('/Loading/EditLot', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    editModal.hide();
+                    showToast('success', result.message || 'Lot berhasil diupdate!');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast('error', result.message);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-check-circle me-1"></i>Simpan Perubahan';
+                }
+            } catch (err) {
+                showToast('error', 'Koneksi error!');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-check-circle me-1"></i>Simpan Perubahan';
+            }
+        });
+
+        // CLOSE PALLET
+        const closeButton = document.getElementById('btnClosePallet');
+        if (closeButton) {
+            closeButton.addEventListener('click', async () => {
+                closeButton.disabled = true;
+                closeButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
+
+                try {
+                    const response = await fetch('/Loading/ClosePallet', {
+                        method: 'POST',
+                        body: new FormData(document.getElementById('closeForm'))
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        bootstrap.Modal.getInstance(document.getElementById('closeModal'))?.hide();
+                        showToast('success', result.message || 'Pallet berhasil ditutup!');
+                        setTimeout(() => window.location.href = '/Loading/Index', 1500);
+                    } else {
+                        showToast('error', result.message || 'Terjadi kesalahan');
+                        closeButton.disabled = false;
+                        closeButton.innerHTML = 'Ya, Tutup Sekarang';
+                    }
+                } catch (err) {
+                    showToast('error', 'Koneksi error!');
+                    closeButton.disabled = false;
+                    closeButton.innerHTML = 'Ya, Tutup Sekarang';
+                }
+            });
+        }
+
+        // UNCLOSE PALLET
+        const uncloseButton = document.getElementById('btnUnclosePallet');
+        if (uncloseButton) {
+            uncloseButton.addEventListener('click', async () => {
+                uncloseButton.disabled = true;
+                uncloseButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
+
+                try {
+                    const formData = new FormData();
+                    formData.append('palletNo', currentPalletNo);
+                    formData.append('__RequestVerificationToken', token);
+
+                    const response = await fetch('/Loading/UnclosePallet', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        bootstrap.Modal.getInstance(document.getElementById('uncloseModal'))?.hide();
+                        showToast('success', result.message);
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        showToast('error', result.message);
+                        uncloseButton.disabled = false;
+                        uncloseButton.innerHTML = '<i class="bi bi-unlock-fill me-1"></i>Ya, Buka Kembali';
+                    }
+                } catch (err) {
+                    console.error('Error:', err);
+                    showToast('error', 'Koneksi error! Silakan coba lagi.');
+                    uncloseButton.disabled = false;
+                    uncloseButton.innerHTML = '<i class="bi bi-unlock-fill me-1"></i>Ya, Buka Kembali';
+                }
+            });
+        }
+    </script>
+}

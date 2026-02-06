@@ -1,0 +1,286 @@
+﻿@model ShippingPalletSystem.ViewModels.LoadingListViewModel
+@{
+    ViewData["Title"] = "All Pallets";
+}
+<style>
+    :root {
+        --primary: #0A8276;
+        --primary-light: #0ea593;
+        --primary-dark: #08685e;
+    }
+
+    .uniform-btn, .uniform-badge {
+        height: 30px;
+        min-width: 70px;
+        padding: 0 10px;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(10,130,118,0.1);
+        transition: all 0.2s ease;
+    }
+
+        .uniform-btn:hover, .uniform-badge:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(10,130,118,0.18);
+        }
+
+    .btn-teal {
+        background: var(--primary);
+        border: none;
+        color: white;
+    }
+
+        .btn-teal:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+    .pagination .page-link {
+        height: 30px;
+        min-width: 30px;
+        padding: 0 10px;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px !important;
+        margin: 0 2px;
+        border: 1px solid #e0e0e0;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+    }
+
+    .table th, .table td {
+        padding: 10px 8px;
+        font-size: 0.85rem;
+    }
+
+    .table thead th {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .form-control-sm, .form-select-sm {
+        height: 30px;
+        font-size: 0.8rem;
+    }
+
+    .content-wrapper {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .filter-card {
+        background: #ffffff;
+        border: 1px solid #e8e8e8;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    /* Diperbaiki: ukuran tulisan Pallet No sekarang sama dengan kolom lain */
+    .pallet-number {
+        font-size: inherit; /* mengikuti ukuran tabel (0.85rem) */
+        font-weight: 700; /* tetap tebal biar menonjol */
+        color: var(--primary); /* warna tetap teal */
+        letter-spacing: 0.5px;
+    }
+
+    .lot-count, .box-count {
+        font-size: 0.75rem;
+        padding: 3px 8px;
+        border-radius: 12px;
+        background: #e8f5f3;
+        color: var(--primary-dark);
+        font-weight: 600;
+        border: 1px solid var(--primary-light);
+    }
+
+    .box-count {
+        background: #d1ecea;
+        color: #0A8276;
+    }
+
+    .form-select {
+        color: #333 !important;
+        background-color: white !important;
+        border: 1px solid var(--primary) !important;
+    }
+
+        .form-select option {
+            color: #333 !important;
+            background-color: white !important;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-light) !important;
+            box-shadow: 0 0 0 0.25rem rgba(10, 130, 118, 0.25) !important;
+        }
+
+    .form-select-sm {
+        min-height: 30px !important;
+        line-height: 1.5 !important;
+        padding: 4px 8px !important;
+    }
+</style>
+<div class="content-wrapper">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3 mt-3">
+        <h2 class="mb-0 fw-bold" style="color: var(--primary); font-size: 1.3rem;"> All Pallets </h2>
+        <div class="d-flex gap-2">
+            <a asp-action="QuickScan" class="uniform-btn btn-teal text-white"> Quick Scan </a>
+        </div>
+    </div>
+    <!-- FILTER -->
+    <div class="filter-card mb-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small text-muted fw-semibold mb-1">From Date</label>
+                <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted fw-semibold mb-1">To Date</label>
+                <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted fw-semibold mb-1">Search</label>
+                <input type="text" name="searchTerm" value="@Model.SearchTerm" placeholder="Pallet / Destination / Badge..." class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted fw-semibold mb-1">Status</label>
+                <select name="status" class="form-select form-select-sm" asp-items="@(new SelectList(new[] { new { Value = "", Text = "All" }, new { Value = "Open", Text = "Open" }, new { Value = "Closed", Text = "Closed" } }, "Value", "Text", Model.StatusFilter))">
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="uniform-btn btn-teal text-white w-100"> Filter </button>
+            </div>
+        </form>
+    </div>
+    <!-- TABEL PALLETS -->
+    <div class="table-responsive rounded-3 overflow-hidden shadow-sm border">
+        <table class="table table-hover mb-0 align-middle text-center">
+            <thead style="background: linear-gradient(90deg, var(--primary-dark), var(--primary)); color: white;">
+                <tr>
+                    <th style="width: 60px;">No</th>
+                    <th style="width: 130px;">Created At</th>
+                    <th style="width: 140px;">TU</th>
+                    <th style="width: 150px;">Pallet No</th>
+                    <th style="width: 150px;">Destination</th>
+                    <th style="width: 100px;">Total Lots</th>
+                    <th style="width: 110px;">Total Boxes</th>
+                    <th style="width: 100px;">Status</th>
+                    <th style="width: 200px;">Action</th>
+                    <th style="width: 150px;">Closed By</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Pallets.Any())
+                {
+                    <tr>
+                        <td colspan="10" class="py-5 text-muted">
+                            <div class="mt-2">Belum ada pallet</div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    var rowNum = (Model.CurrentPage - 1) * Model.PageSize + 1;
+                    @foreach (var pallet in Model.Pallets)
+                    {
+                        var lotCount = Model.PalletLotCounts.GetValueOrDefault(pallet.PalletNo, 0);
+                        var totalBoxes = Model.PalletTotalBoxes.GetValueOrDefault(pallet.PalletNo, 0);
+                        var destination = Model.PalletDestinations.GetValueOrDefault(pallet.PalletNo, "-");
+                        var tu = Model.PalletTransportationUnits.GetValueOrDefault(pallet.PalletNo, "-");
+                        var isOpen = pallet.Status == "Open";
+                        <tr>
+                            <td class="fw-semibold">@rowNum</td>
+                            <td class="text-muted small">
+                                <div>@pallet.CreatedAt.ToString("dd-MM-yyyy")</div>
+                                <div style="font-size: 0.75rem;">@pallet.CreatedAt.ToString("HH:mm")</div>
+                            </td>
+                            <td class="fw-medium text-uppercase">
+                                @tu <!-- Transportation Unit -->
+                            </td>
+                            <td>
+                                <span class="pallet-number">@pallet.PalletNo</span>
+                            </td>
+                            <td class="fw-medium">@destination</td>
+                            <td>
+                                <span class="lot-count">@lotCount lot@(lotCount == 1 ? "" : "s")</span>
+                            </td>
+                            <td>
+                                <span class="box-count">@totalBoxes box@(totalBoxes > 1 ? "es" : "")</span>
+                            </td>
+                            <td>
+                                <span class="uniform-badge @(isOpen ? "btn-teal" : "bg-secondary") text-white">
+                                    @(isOpen ? "OPEN" : "CLOSED")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1 justify-content-center">
+                                    <a asp-action="Detail" asp-route-palletNo="@pallet.PalletNo" class="uniform-btn btn-teal text-white" title="View Details" style="min-width:40px; width:40px; padding:0 !important;">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if (isOpen)
+                                    {
+                                        <a asp-action="QuickScan" asp-route-palletNo="@pallet.PalletNo" class="uniform-btn btn-teal text-white" title="Continue Scanning">
+                                            <i class="bi bi-arrow-right-circle"></i> Lanjutkan
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                @if (isOpen)
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                                else
+                                {
+                                    <span>@pallet.ClosedBy</span>
+                                }
+                            </td>
+                        </tr>
+                        rowNum++;
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    <!-- PAGINATION -->
+    @if (Model.TotalPages > 1)
+    {
+        <div class="d-flex justify-content-center mt-4 mb-4">
+            <nav>
+                <ul class="pagination mb-0">
+                    <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)" asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")" asp-route-searchTerm="@Model.SearchTerm" asp-route-status="@Model.StatusFilter"> Previous </a>
+                    </li>
+                    @{
+                        int start = Math.Max(1, Model.CurrentPage - 2);
+                        int end = Math.Min(Model.TotalPages, Model.CurrentPage + 2);
+                    }
+                    @for (int i = start; i <= end; i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")" asp-route-searchTerm="@Model.SearchTerm" asp-route-status="@Model.StatusFilter"> @i </a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)" asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")" asp-route-searchTerm="@Model.SearchTerm" asp-route-status="@Model.StatusFilter"> Next </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

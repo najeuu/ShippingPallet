@@ -1,0 +1,309 @@
+﻿@model ShippingPalletSystem.ViewModels.ReportViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Loading Report - Print</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        @@media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                padding: 8px;
+            }
+
+            .page-break {
+                page-break-before: always;
+            }
+        }
+
+        @@page {
+            size: A4 landscape;
+            margin: 8mm;
+        }
+
+        body {
+            padding: 10px;
+            font-family: Arial, sans-serif;
+            font-size: 8pt;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #0A8276;
+        }
+
+            .header h2 {
+                margin: 0;
+                font-size: 1rem;
+                color: #0A8276;
+                font-weight: 700;
+            }
+
+            .header p {
+                margin: 2px 0 0;
+                color: #666;
+                font-size: 0.7rem;
+            }
+
+        .info-section {
+            margin-bottom: 8px;
+            padding: 4px 8px;
+            background: #f8f9fa;
+            border-radius: 3px;
+            font-size: 0.7rem;
+        }
+
+            .info-section p {
+                margin: 1px 0;
+            }
+
+            .info-section strong {
+                color: #0A8276;
+            }
+
+        .tu-section {
+            margin-bottom: 15px;
+            page-break-inside: avoid;
+        }
+
+        .tu-title {
+            background: #0A8276;
+            color: white;
+            padding: 3px 8px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            border-radius: 3px;
+        }
+        /* 2 COLUMNS GRID - LEBIH COMPACT */
+        .pallet-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        /* PALLET BOX - SUPER COMPACT */
+        .pallet-box {
+            border: 1.5px solid #0A8276;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .pallet-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+            font-size: 0.65rem;
+        }
+
+            .pallet-table th,
+            .pallet-table td {
+                border: 1px solid #ddd;
+                padding: 2px 4px;
+                text-align: left;
+            }
+
+            .pallet-table thead th {
+                background-color: #0A8276;
+                color: white;
+                font-weight: 700;
+                font-size: 0.6rem;
+                text-transform: uppercase;
+                text-align: center;
+                padding: 3px 4px;
+            }
+
+            .pallet-table tbody td {
+                font-size: 0.63rem;
+            }
+
+            .pallet-table tbody tr:nth-child(even) {
+                background-color: #f8f9fa;
+            }
+
+            .pallet-table tfoot td {
+                background-color: #e8e8e8;
+                font-weight: 700;
+                color: #0A8276;
+                font-size: 0.65rem;
+                padding: 3px 4px;
+            }
+        /* COLUMN WIDTHS - LEBIH KECIL */
+        .col-pallet {
+            width: 22%;
+        }
+
+        .col-lot {
+            width: 42%;
+        }
+
+        .col-qty {
+            width: 10%;
+        }
+
+        .col-dest {
+            width: 26%;
+        }
+
+        .text-center {
+            text-align: center !important;
+        }
+
+        .text-end {
+            text-align: right !important;
+        }
+
+        .footer {
+            margin-top: 15px;
+            text-align: center;
+            color: #888;
+            font-size: 0.65rem;
+        }
+
+        .btn-print-actions {
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .btn {
+            font-size: 0.75rem;
+            padding: 5px 12px;
+            font-weight: 600;
+            border-radius: 4px;
+        }
+
+        .btn-success {
+            background: #0A8276;
+            border-color: #0A8276;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            border-color: #6c757d;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <h2>SHIPPING PALLET LOADING REPORT</h2>
+        <p>Generated on: @DateTime.Now.ToString("dd-MM-yyyy HH:mm")</p>
+    </div>
+    <!-- INFO SECTION -->
+    <div class="info-section">
+        @if (Model.FromDate.HasValue || Model.ToDate.HasValue)
+        {
+            <p>
+                <strong>Period:</strong>
+                @(Model.FromDate?.ToString("dd-MM-yyyy") ?? "N/A") — @(Model.ToDate?.ToString("dd-MM-yyyy") ?? "N/A")
+            </p>
+        }
+        @if (!string.IsNullOrEmpty(Model.SearchTU))
+        {
+            <p><strong>Transportation Unit:</strong> @Model.SearchTU</p>
+        }
+        @if (!string.IsNullOrEmpty(Model.Destination))
+        {
+            <p><strong>Destination:</strong> @Model.Destination</p>
+        }
+        <p><strong>Total Records:</strong> @Model.TotalRecords lots</p>
+    </div>
+    <!-- GROUP BY TU -->
+    @{
+        var groupedByTU = Model.Records
+        .GroupBy(r => new
+        {
+            TUCode = r.TransportationUnit?.Code ?? "NO TU",
+            Date = r.CheckOutTime.Date
+        })
+        .OrderByDescending(g => g.Min(r => r.CheckOutTime))
+        .ToList();
+    }
+    @foreach (var tuGroup in groupedByTU)
+    {
+        <div class="tu-section">
+            <!-- TU TITLE -->
+            <div class="tu-title">
+                Transportation Unit: @tuGroup.Key.TUCode (@tuGroup.Min(r => r.CheckOutTime).ToString("dd MMM yyyy"))
+            </div>
+            <!-- 2 COLUMNS GRID -->
+            <div class="pallet-grid">
+                @{
+                    var palletGroups = tuGroup
+                    .GroupBy(r => r.PalletNo)
+                    .OrderBy(p => p.Key)
+                    .ToList();
+                }
+                @foreach (var palletGroup in palletGroups)
+                {
+                    var subtotalQty = palletGroup.Sum(r => r.QtyBox);
+                    <div class="pallet-box">
+                        <table class="pallet-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-pallet">PALLET</th>
+                                    <th class="col-lot">LOT NO</th>
+                                    <th class="col-qty">QTY</th>
+                                    <th class="col-dest">DEST</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var lots = palletGroup.OrderBy(l => l.CheckOutTime).ToList();
+                                    for (int i = 0; i < lots.Count; i++)
+                                    {
+                                        var lot = lots[i];
+                                        <tr>
+                                            @if (i == 0)
+                                            {
+                                                <td rowspan="@lots.Count" style="vertical-align: top; font-weight: 700;">
+                                                    @palletGroup.Key
+                                                </td>
+                                            }
+                                            <td>@lot.LotNo</td>
+                                            <td class="text-center">@lot.QtyBox</td>
+                                            <td class="text-center">@lot.Destination</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2" class="text-end"><strong>Subtotal:</strong></td>
+                                    <td class="text-center"><strong>@subtotalQty</strong></td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    <!-- FOOTER -->
+    <div class="footer">
+        <p>Report generated by Shipping Pallet System</p>
+    </div>
+    <!-- PRINT BUTTONS -->
+    <div class="btn-print-actions no-print">
+        <button onclick="window.print()" class="btn btn-success me-3">
+            <i class="bi bi-printer"></i> Print Report
+        </button>
+        <button onclick="window.close()" class="btn btn-secondary">
+            Close
+        </button>
+    </div>
+</body>
+</html>

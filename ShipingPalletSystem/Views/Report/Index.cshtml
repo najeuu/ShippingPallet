@@ -1,0 +1,812 @@
+﻿@* @model ShippingPalletSystem.ViewModels.ReportViewModel
+@{
+    ViewData["Title"] = "Loading Reports";
+}
+<style>
+    :root {
+        --primary: #0A8276;
+        --primary-light: #0ea593;
+    }
+    .btn-success {
+        background: var(--primary) !important;
+        border-color: var(--primary) !important;
+        color: white !important;
+    }
+        .btn-success:hover {
+            background: var(--primary-light) !important;
+            border-color: var(--primary-light) !important;
+            color: white !important;
+        }
+    .uniform-btn, .uniform-badge {
+        height: 30px;
+        min-width: 70px;
+        padding: 0 10px;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(10,130,118,0.1);
+        transition: all 0.2s ease;
+    }
+        .uniform-btn:hover, .uniform-badge:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(10,130,118,0.18);
+        }
+    .btn-teal {
+        background: var(--primary);
+        border: none;
+        color: white;
+    }
+        .btn-teal:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+    .table th, .table td {
+        padding: 10px 8px;
+        font-size: 0.85rem;
+    }
+    .table thead th {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    .form-control-sm, .form-select-sm {
+        height: 30px;
+        font-size: 0.8rem;
+    }
+    .content-wrapper {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+    .filter-card {
+        background: #ffffff;
+        border: 1px solid #e8e8e8;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .form-select {
+        color: #333 !important;
+        background-color: white !important;
+        border: 1px solid var(--primary) !important;
+    }
+        .form-select option {
+            color: #333 !important;
+            background-color: white !important;
+        }
+        .form-select:focus {
+            border-color: var(--primary-light) !important;
+            box-shadow: 0 0 0 0.25rem rgba(10, 130, 118, 0.25) !important;
+        }
+    .form-select-sm {
+        min-height: 30px !important;
+        line-height: 1.5 !important;
+        padding: 4px 8px !important;
+    }
+    .badge-teal {
+        background: var(--primary);
+        color: white;
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 6px;
+    }
+    .badge-info-custom {
+        background: #e0f2f1;
+        color: #00695c;
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 6px;
+    }
+    .badge-green {
+        background: var(--primary);
+        color: white;
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 6px;
+    }
+    .pagination .page-link {
+        color: var(--primary);
+        border-color: var(--primary);
+        background-color: white;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+        .pagination .page-link:hover {
+            color: white;
+            background-color: var(--primary-light);
+            border-color: var(--primary-light);
+        }
+    .pagination .page-item.active .page-link {
+        background-color: var(--primary) !important;
+        border-color: var(--primary) !important;
+        color: white !important;
+    }
+</style>
+
+<div class="content-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-3 mt-3">
+        <h2 class="mb-0 fw-bold" style="color: var(--primary); font-size: 1.3rem;">
+            <i class="bi bi-file-earmark-text me-2"></i>
+            Loading Reports
+        </h2>
+        <div class="d-flex gap-2">
+            <button type="button" class="uniform-btn btn-teal text-white" onclick="exportExcel()">
+                <i class="bi bi-file-earmark-excel"></i> Export Excel
+            </button>
+            <a asp-action="Print"
+               asp-route-fromDate="@Model.FromDate"
+               asp-route-toDate="@Model.ToDate"
+               asp-route-badgeNo="@Model.BadgeNo"
+               asp-route-palletNo="@Model.PalletNo"
+               asp-route-destination="@Model.Destination"
+               class="uniform-btn btn-teal text-white"
+               target="_blank">
+                <i class="bi bi-printer"></i> Print
+            </a>
+        </div>
+    </div>
+
+    <div class="filter-card mb-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end" id="filterForm">
+            <div class="col-md-2">
+                <label class="form-label small text-muted fw-semibold mb-1">From Date</label>
+                <input type="date" name="fromDate" class="form-control form-control-sm"
+                       value="@Model.FromDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted fw-semibold mb-1">To Date</label>
+                <input type="date" name="toDate" class="form-control form-control-sm"
+                       value="@Model.ToDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted fw-semibold mb-1">Badge No</label>
+                <input type="text" name="badgeNo" class="form-control form-control-sm" placeholder="e.g. 12345"
+                       value="@Model.BadgeNo" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted fw-semibold mb-1">Pallet No</label>
+                <input type="text" name="palletNo" class="form-control form-control-sm" placeholder="e.g. 0001"
+                       value="@Model.PalletNo" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted fw-semibold mb-1">Destination</label>
+                <select name="destination" class="form-select form-select-sm" asp-items="@(
+                                                                              new SelectList(
+                                                                                  new[]
+                                                                                  {
+                                                                                                          new { Value = "", Text = "All Destinations" },
+                                                                                                          new { Value = "DCA AG", Text = "DCA AG" },
+                                                                                                          new { Value = "DCA AT", Text = "DCA AT" },
+                                                                                                          new { Value = "DCE AG", Text = "DCE AG" },
+                                                                                                          new { Value = "DCE AT", Text = "DCE AT" }
+                                                                                  }, "Value", "Text", Model.Destination))">
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="uniform-btn btn-teal text-white w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive rounded-3 overflow-hidden shadow-sm border">
+        <table class="table table-hover mb-0 align-middle text-center">
+            <thead style="background: linear-gradient(90deg, var(--primary), var(--primary-light)); color: white;">
+                <tr>
+                    <th style="width: 60px;">NO</th>
+                    <th style="width: 180px;">DATE & TIME</th>
+                    <th style="width: 140px;">TU</th> <!-- KOLOM BARU: TRANSPORTATION UNIT -->
+                    <th style="width: 120px;">BADGE NO</th>
+                    <th style="width: 150px;">DESTINATION</th>
+                    <th style="width: 150px;">PALLET NO</th>
+                    <th style="width: 180px;">LOT NO</th>
+                    <th style="width: 120px;">QTY BOX</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Records.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="py-5 text-muted"> <!-- DIUBAH DARI 7 JADI 8 -->
+                            <i class="bi bi-inbox display-4 opacity-50"></i>
+                            <div class="mt-2">No data found for the selected filters</div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    var rowNum = (Model.CurrentPage - 1) * Model.PageSize + 1;
+                    @foreach (var item in Model.Records)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@rowNum</td>
+                            <td>
+                                <div class="fw-semibold">@item.CheckOutTime.ToString("dd-MM-yyyy")</div>
+                                <small class="text-muted" style="font-size: 0.75rem;">@item.CheckOutTime.ToString("HH:mm")</small>
+                            </td>
+                            <td class="text-uppercase fw-bold">
+                                @(item.TransportationUnit?.Code ?? "-")
+                            </td>
+                            <td>
+                                <span class="badge-teal">@item.BadgeNo</span>
+                            </td>
+                            <td>
+                                <span class="badge-info-custom">@item.Destination</span>
+                            </td>
+                            <td>
+                                <span class="badge-green">@item.PalletNo</span>
+                            </td>
+                            <td class="fw-bold">@item.LotNo</td>
+                            <td class="fw-bold text-primary">
+                                @item.QtyBox box@(item.QtyBox > 1 ? "es" : "")
+                            </td>
+                        </tr>
+                        rowNum++;
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Records.Any())
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
+            <span class="text-muted small">
+                Showing @((Model.CurrentPage - 1) * Model.PageSize + 1) to @(Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalRecords)) of @Model.TotalRecords entries
+            </span>
+            @if (Model.TotalPages > 1)
+            {
+                <nav>
+                    <ul class="pagination mb-0">
+                        <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-page="@(Model.CurrentPage - 1)"
+                               asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                               asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                               asp-route-badgeNo="@Model.BadgeNo"
+                               asp-route-palletNo="@Model.PalletNo"
+                               asp-route-destination="@Model.Destination">
+                                Previous
+                            </a>
+                        </li>
+                        @{
+                            int start = Math.Max(1, Model.CurrentPage - 2);
+                            int end = Math.Min(Model.TotalPages, Model.CurrentPage + 2);
+                        }
+                        @for (int i = start; i <= end; i++)
+                        {
+                            <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-page="@i"
+                                   asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                                   asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                                   asp-route-badgeNo="@Model.BadgeNo"
+                                   asp-route-palletNo="@Model.PalletNo"
+                                   asp-route-destination="@Model.Destination">
+                                    @i
+                                </a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-page="@(Model.CurrentPage + 1)"
+                               asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                               asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                               asp-route-badgeNo="@Model.BadgeNo"
+                               asp-route-palletNo="@Model.PalletNo"
+                               asp-route-destination="@Model.Destination">
+                                Next
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function exportExcel() {
+            const form = document.getElementById('filterForm');
+            const params = new URLSearchParams(new FormData(form)).toString();
+            window.location.href = '/Report/ExportExcel?' + params;
+        }
+    </script>
+} *@
+
+@model ShippingPalletSystem.ViewModels.ReportViewModel
+@{
+    ViewData["Title"] = "Loading Reports";
+}
+
+<style>
+    :root {
+        --primary: #0A8276;
+        --primary-light: #0ea593;
+        --primary-dark: #08685e;
+    }
+
+    .uniform-btn, .uniform-badge {
+        height: 30px;
+        min-width: 70px;
+        padding: 0 10px;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(10,130,118,0.1);
+        transition: all 0.2s ease;
+    }
+
+        .uniform-btn:hover, .uniform-badge:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(10,130,118,0.18);
+        }
+
+    .btn-teal {
+        background: var(--primary);
+        border: none;
+        color: white;
+    }
+
+        .btn-teal:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+    .pagination .page-link {
+        height: 30px;
+        min-width: 30px;
+        padding: 0 10px;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px !important;
+        margin: 0 2px;
+        border: 1px solid #e0e0e0;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+    }
+
+    .table th, .table td {
+        padding: 10px 8px;
+        font-size: 0.85rem;
+    }
+
+    .table thead th {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .form-control-sm, .form-select-sm {
+        height: 30px;
+        font-size: 0.8rem;
+    }
+
+    .content-wrapper {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .filter-card {
+        background: #ffffff;
+        border: 1px solid #e8e8e8;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .form-select {
+        color: #333 !important;
+        background-color: white !important;
+        border: 1px solid var(--primary) !important;
+    }
+
+        .form-select option {
+            color: #333 !important;
+            background-color: white !important;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-light) !important;
+            box-shadow: 0 0 0 0.25rem rgba(10, 130, 118, 0.25) !important;
+        }
+
+    .form-select-sm {
+        min-height: 30px !important;
+        line-height: 1.5 !important;
+        padding: 4px 8px !important;
+    }
+
+    /* TU NUMBER */
+    .tu-number {
+        font-size: inherit;
+        font-weight: 700;
+        color: var(--primary);
+        letter-spacing: 0.5px;
+    }
+
+    /* COUNT BADGES */
+    .lot-count, .box-count {
+        font-size: 0.75rem;
+        padding: 3px 8px;
+        border-radius: 12px;
+        background: #e8f5f3;
+        color: var(--primary-dark);
+        font-weight: 600;
+        border: 1px solid var(--primary-light);
+    }
+
+    .box-count {
+        background: #d1ecea;
+        color: #0A8276;
+    }
+
+    /* DETAIL ROW */
+    .detail-row {
+        display: none;
+        background: #f8f9fa;
+    }
+
+        .detail-row.show {
+            display: table-row;
+        }
+
+    .detail-content {
+        padding: 20px;
+    }
+
+    /* PALLET BOX */
+    .pallet-box {
+        border: 2px solid var(--primary);
+        border-radius: 8px;
+        margin-bottom: 15px;
+        background: white;
+        overflow: hidden;
+    }
+
+    .pallet-header {
+        background: var(--primary);
+        color: white;
+        padding: 10px 15px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* LOT TABLE */
+    .lot-table {
+        width: 100%;
+        margin: 0;
+    }
+
+        .lot-table thead th {
+            background: #f0f0f0;
+            padding: 8px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #555;
+            border-bottom: 2px solid #d0d0d0;
+        }
+
+        .lot-table tbody td {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .lot-table tbody tr:hover {
+            background: #f8fcfc;
+        }
+
+        .lot-table tfoot td {
+            background: #e8f5f3;
+            font-weight: 700;
+            color: var(--primary);
+            padding: 8px 12px;
+            border-top: 2px solid var(--primary);
+        }
+
+    /* LOADING */
+    .loading {
+        text-align: center;
+        padding: 30px;
+        color: #999;
+    }
+</style>
+
+<div class="content-wrapper">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3 mt-3">
+        <h2 class="mb-0 fw-bold" style="color: var(--primary); font-size: 1.3rem;">
+            Loading Reports
+        </h2>
+        <div class="d-flex gap-2">
+            <button type="button" class="uniform-btn btn-teal text-white" onclick="exportExcel()">
+                <i class="bi bi-file-earmark-excel"></i> Export Excel
+            </button>
+            <a asp-action="Print"
+               asp-route-fromDate="@Model.FromDate"
+               asp-route-toDate="@Model.ToDate"
+               asp-route-searchTU="@Model.SearchTU"
+               asp-route-destination="@Model.Destination"
+               class="uniform-btn btn-teal text-white"
+               target="_blank">
+                <i class="bi bi-printer"></i> Print
+            </a>
+        </div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="filter-card mb-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end" id="filterForm">
+            <div class="col-md-2">
+                <label class="form-label small text-muted fw-semibold mb-1">From Date</label>
+                <input type="date" name="fromDate" class="form-control form-control-sm"
+                       value="@Model.FromDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted fw-semibold mb-1">To Date</label>
+                <input type="date" name="toDate" class="form-control form-control-sm"
+                       value="@Model.ToDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted fw-semibold mb-1">Search</label>
+                <input type="text" name="searchTU" class="form-control form-control-sm"
+                       placeholder="Pallet / Destination / TU..."
+                       value="@Model.SearchTU" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted fw-semibold mb-1">Status</label>
+                <select name="destination" class="form-select form-select-sm" asp-items="@(
+                                                                              new SelectList(
+                                                                                  new[]
+                                                                                  {
+                                                                                                          new { Value = "", Text = "All" },
+                                                                                                          new { Value = "DCA AG", Text = "DCA AG" },
+                                                                                                          new { Value = "DCA AT", Text = "DCA AT" },
+                                                                                                          new { Value = "DCE AG", Text = "DCE AG" },
+                                                                                                          new { Value = "DCE AT", Text = "DCE AT" }
+                                                                                  }, "Value", "Text", Model.Destination))">
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="uniform-btn btn-teal text-white w-100">
+                    Filter
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- TABEL REPORTS -->
+    <div class="table-responsive rounded-3 overflow-hidden shadow-sm border">
+        <table class="table table-hover mb-0 align-middle text-center">
+            <thead style="background: linear-gradient(90deg, var(--primary-dark), var(--primary)); color: white;">
+                <tr>
+                    <th style="width: 60px;">No</th>
+                    <th style="width: 130px;">Created At</th>
+                    <th style="width: 140px;">TU</th>
+                    <th style="width: 150px;">Destination</th>
+                    <th style="width: 100px;">Total Pallets</th>
+                    <th style="width: 110px;">Total Lots</th>
+                    <th style="width: 110px;">Total Boxes</th>
+                    <th style="width: 150px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.SummaryData.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="py-5 text-muted">
+                            <div class="mt-2">No data found for the selected filters</div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    var rowNum = (Model.CurrentPage - 1) * Model.PageSize + 1;
+                    @foreach (var item in Model.SummaryData)
+                    {
+                        var rowId = $"row-{rowNum}";
+                        <tr id="@rowId">
+                            <td class="fw-semibold">@rowNum</td>
+                            <td class="text-muted small">
+                                <div>@item.CreatedDate.ToString("dd-MM-yyyy")</div>
+                                <div style="font-size: 0.75rem;">@item.CreatedDate.ToString("HH:mm")</div>
+                            </td>
+                            <td>
+                                <span class="tu-number">@item.TUCode</span>
+                            </td>
+                            <td class="fw-medium">@item.Destination</td>
+                            <td>
+                                <span class="lot-count">@item.TotalPallets pallet@(item.TotalPallets == 1 ? "" : "s")</span>
+                            </td>
+                            <td>
+                                <span class="lot-count">@item.TotalLots lot@(item.TotalLots == 1 ? "" : "s")</span>
+                            </td>
+                            <td>
+                                <span class="box-count">@item.TotalBoxes box@(item.TotalBoxes > 1 ? "es" : "")</span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1 justify-content-center">
+                                    <button class="uniform-btn btn-teal text-white"
+                                            style="min-width:40px; width:40px; padding:0 !important;"
+                                            onclick="toggleDetails('@rowId', '@item.TUCode', '@item.CreatedDate.ToString("yyyy-MM-dd")')"
+                                            title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row" id="@rowId-detail">
+                            <td colspan="8">
+                                <div class="loading">
+                                    <div class="spinner-border spinner-border-sm text-primary"></div>
+                                    <div class="mt-2">Loading details...</div>
+                                </div>
+                            </td>
+                        </tr>
+                        rowNum++;
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PAGINATION -->
+    @if (Model.TotalPages > 1)
+    {
+        <div class="d-flex justify-content-center mt-4 mb-4">
+            <nav>
+                <ul class="pagination mb-0">
+                    <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage - 1)"
+                           asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                           asp-route-searchTU="@Model.SearchTU"
+                           asp-route-destination="@Model.Destination">
+                            Previous
+                        </a>
+                    </li>
+                    @{
+                        int start = Math.Max(1, Model.CurrentPage - 2);
+                        int end = Math.Min(Model.TotalPages, Model.CurrentPage + 2);
+                    }
+                    @for (int i = start; i <= end; i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-page="@i"
+                               asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                               asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                               asp-route-searchTU="@Model.SearchTU"
+                               asp-route-destination="@Model.Destination">
+                                @i
+                            </a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage + 1)"
+                           asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                           asp-route-searchTU="@Model.SearchTU"
+                           asp-route-destination="@Model.Destination">
+                            Next
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        const expandedRows = new Set();
+
+        function toggleDetails(rowId, tuCode, date) {
+            const detailRow = document.getElementById(rowId + '-detail');
+            const btn = event.target.closest('button');
+
+            if (expandedRows.has(rowId)) {
+                detailRow.classList.remove('show');
+                expandedRows.delete(rowId);
+                btn.innerHTML = '<i class="bi bi-eye"></i>';
+                btn.title = 'View Details';
+            } else {
+                detailRow.classList.add('show');
+                expandedRows.add(rowId);
+                btn.innerHTML = '<i class="bi bi-eye-slash"></i>';
+                btn.title = 'Hide Details';
+
+                if (!detailRow.dataset.loaded) {
+                    loadTUDetails(rowId, tuCode, date);
+                    detailRow.dataset.loaded = 'true';
+                }
+            }
+        }
+
+        function loadTUDetails(rowId, tuCode, date) {
+            const detailCell = document.querySelector(`#${rowId}-detail td`);
+
+            fetch(`/Report/GetTUDetails?tuCode=${encodeURIComponent(tuCode)}&date=${date}`)
+                .then(response => response.json())
+                .then(data => {
+                    let html = '<div class="detail-content">';
+
+                    data.forEach(pallet => {
+                        html += `
+                            <div class="pallet-box">
+                                <div class="pallet-header">
+                                    <i class="bi bi-box-seam"></i>
+                                    <span>Pallet No: ${pallet.palletNo}</span>
+                                </div>
+                                <table class="lot-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-start">Lot No</th>
+                                            <th class="text-center" style="width: 120px;">Qty Box</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>`;
+
+                        pallet.lots.forEach(lot => {
+                            html += `
+                                <tr>
+                                    <td class="text-start"><strong>${lot.lotNo}</strong></td>
+                                    <td class="text-center"><strong>${lot.qtyBox}</strong></td>
+                                </tr>`;
+                        });
+
+                        html += `
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td class="text-end"><strong>SUBTOTAL:</strong></td>
+                                            <td class="text-center"><strong>${pallet.totalBoxes}</strong></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>`;
+                    });
+
+                    html += '</div>';
+                    detailCell.innerHTML = html;
+                })
+                .catch(error => {
+                    detailCell.innerHTML = '<div class="detail-content"><div class="alert alert-danger">Error loading details.</div></div>';
+                });
+        }
+
+        function exportExcel() {
+            const form = document.getElementById('filterForm');
+            const params = new URLSearchParams(new FormData(form)).toString();
+            window.location.href = '/Report/ExportExcel?' + params;
+        }
+    </script>
+}

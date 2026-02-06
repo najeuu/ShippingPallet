@@ -1,0 +1,988 @@
+﻿@model ShippingPalletSystem.ViewModels.QuickScanViewModel
+@{
+    ViewData["Title"] = "Quick Scan";
+}
+<style>
+    :root {
+        --primary: #0A8276;
+        --primary-light: #0ea593;
+        --primary-dark: #08685e;
+    }
+
+    .scan-wrapper {
+        max-width: 1150px !important;
+        width: 94%;
+        margin: 35px auto !important;
+        padding: 15px;
+        box-sizing: border-box;
+    }
+    @@media (min-width: 768px) {
+        .row.g-3
+
+    {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 25px;
+    }
+
+    .form-col, .list-col {
+        flex: 0 0 50% !important;
+        max-width: 50% !important;
+    }
+
+    }
+    @@media (max-width: 767px) {
+        .row.g-3
+
+    {
+        flex-wrap: wrap !important;
+    }
+
+    }
+
+    .scan-input {
+        height: 35px !important;
+        font-size: 0.84rem !important;
+        font-weight: 500 !important;
+        border: 2px solid #dee2e6 !important;
+        border-radius: 6px !important;
+        transition: all 0.2s;
+        padding: 4px 10px !important;
+    }
+
+        .scan-input:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 2px rgba(10,130,118,0.15) !important;
+            outline: none;
+        }
+
+    .badge-input {
+        border-color: #dc3545 !important;
+        color: #dc3545 !important;
+        font-weight: 600 !important;
+    }
+
+        .badge-input:focus {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 2px rgba(220,53,69,0.15) !important;
+        }
+
+    .destination-input, .lot-input {
+        height: 39px !important;
+        font-size: 0.90rem !important;
+        letter-spacing: 0.5px;
+        border: 2px solid var(--primary) !important;
+        font-weight: 600 !important;
+        background: #f0f8f7 !important;
+        color: var(--primary-dark) !important;
+    }
+
+        .destination-input:focus, .lot-input:focus {
+            border-color: var(--primary-light) !important;
+            box-shadow: 0 0 0 2px rgba(10,130,118,0.15) !important;
+        }
+
+    .tu-input {
+        height: 35px !important;
+        font-size: 0.84rem !important;
+        font-weight: 500 !important;
+        border: 2px solid #fd7e14 !important;
+        background: #fff3cd !important;
+        color: #856404 !important;
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
+        .tu-input:focus {
+            border-color: #fd7e14 !important;
+            box-shadow: 0 0 0 2px rgba(253,126,20,0.25) !important;
+        }
+
+    .btn-submit {
+        height: 37px !important;
+        font-size: 0.89rem !important;
+        font-weight: 600 !important;
+        background: var(--primary);
+        border: none;
+        color: white;
+    }
+
+        .btn-submit:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+    .btn-action-sm {
+        padding: 4px 10px !important;
+        font-size: 0.75rem !important;
+    }
+
+    .header-scan, .list-header {
+        background: linear-gradient(135deg, var(--primary-dark), var(--primary)) !important;
+        padding: 10px 14px !important;
+    }
+
+        .header-scan h4, .list-header h4 {
+            font-size: 0.92rem !important;
+            margin: 0;
+        }
+
+    .alert-session {
+        padding: 6px 10px !important;
+        font-size: 0.75rem !important;
+        margin-bottom: 10px !important;
+        border-left: 4px solid var(--primary);
+    }
+
+    .label-scan {
+        font-size: 0.68rem !important;
+        font-weight: 600;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+    }
+
+        .label-scan.text-danger {
+            color: #dc3545 !important;
+        }
+
+        .label-scan.text-info {
+            color: #0d6efd !important;
+        }
+
+        .label-scan.text-primary {
+            color: var(--primary-dark) !important;
+        }
+
+        .label-scan.text-warning {
+            color: #fd7e14 !important;
+        }
+
+    .form-spacing {
+        margin-bottom: 10px;
+    }
+
+    .table-compact {
+        font-size: 0.79rem !important;
+        width: 100%;
+        table-layout: fixed;
+    }
+
+        .table-compact th {
+            font-size: 0.7rem !important;
+            padding: 7px !important;
+        }
+
+        .table-compact td {
+            padding: 7px !important;
+        }
+
+        .table-compact th, .table-compact td {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+            /* Perbaikan lebar kolom - Lot No lebih lebar */
+            .table-compact th:nth-child(1), .table-compact td:nth-child(1) {
+                width: 6%;
+            }
+            /* # */
+            .table-compact th:nth-child(2), .table-compact td:nth-child(2) {
+                width: 11%;
+            }
+            /* Jam */
+            .table-compact th:nth-child(3), .table-compact td:nth-child(3) {
+                width: 12%;
+            }
+            /* Badge */
+            .table-compact th:nth-child(4), .table-compact td:nth-child(4) {
+                width: 13%;
+            }
+            /* Destination */
+            .table-compact th:nth-child(5), .table-compact td:nth-child(5) {
+                width: 28%;
+            }
+            /* Lot No ← DIPERLEBAR */
+            .table-compact th:nth-child(6), .table-compact td:nth-child(6) {
+                width: 13%;
+            }
+            /* Qty Box */
+            .table-compact th:nth-child(7), .table-compact td:nth-child(7) {
+                width: 17%;
+            }
+        /* User */
+
+        /* Khusus Lot No biar tidak patah baris & lebih mudah dibaca */
+        .table-compact .lot-column {
+            white-space: nowrap !important;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+        }
+
+        .table-compact .badge.bg-primary {
+            background-color: var(--primary) !important;
+            color: white !important;
+            display: inline-block;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 4px 8px !important;
+            border-radius: 4px;
+            font-size: 0.75rem !important;
+        }
+
+    .control-bar {
+        padding: 8px 12px;
+        background: #f0f8f7;
+        border-bottom: 1px solid #dee2e6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .list-scroll {
+        height: calc(100vh - 330px);
+        min-height: 290px;
+        max-height: 430px;
+        overflow-y: auto;
+        overflow-x: hidden !important;
+    }
+
+    .card-body {
+        padding: 11px !important;
+    }
+
+    .alert {
+        padding: 10px 12px !important;
+        font-size: 0.85rem !important;
+        margin-bottom: 12px !important;
+    }
+
+    .toast-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 280px;
+        max-width: 380px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        overflow: hidden;
+        animation: slideInRight 0.3s ease-out;
+    }
+
+        .toast-notification.hiding {
+            animation: slideOutRight 0.3s ease-out forwards;
+        }
+    @@keyframes slideInRight {
+        from
+
+    {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    }
+    @@keyframes slideOutRight {
+        from
+
+    {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+
+    }
+
+    .toast-header-custom {
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+        .toast-header-custom.success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .toast-header-custom.error {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+
+        .toast-header-custom.warning {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            color: #212529;
+        }
+
+    .toast-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+        .toast-title i {
+            font-size: 1rem;
+        }
+
+    .toast-close {
+        background: transparent;
+        border: none;
+        color: inherit;
+        font-size: 1.1rem;
+        cursor: pointer;
+        padding: 0;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: background 0.2s;
+    }
+
+        .toast-close:hover {
+            background: rgba(0,0,0,0.1);
+        }
+
+    .toast-body-custom {
+        padding: 12px 14px;
+        font-size: 0.8rem;
+        line-height: 1.4;
+        color: #333;
+    }
+
+    .toast-progress {
+        height: 3px;
+        background: rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .toast-progress-bar {
+        height: 100%;
+        background: rgba(255,255,255,0.5);
+        animation: progressBar 5s linear forwards;
+    }
+    @@keyframes progressBar {
+        from
+
+    {
+        width: 100%;
+    }
+
+    to {
+        width: 0%;
+    }
+
+    }
+    @@media (max-width: 768px) {
+        .toast-notification
+
+    {
+        right: 10px;
+        left: 10px;
+        min-width: auto;
+        max-width: calc(100% - 20px);
+    }
+
+    }
+</style>
+
+<div class="scan-wrapper">
+    <div class="row g-3">
+        <!-- FORM SCAN (KIRI) -->
+        <div class="col-12 col-md-6 form-col">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header header-scan text-white d-flex justify-content-between align-items-center">
+                    <h4 class="fw-bold">Quick Scan Loading</h4>
+                    <a asp-action="Index" class="btn btn-warning btn-action-sm">
+                        <i class="bi bi-list-ul me-1"></i>Back to List
+                    </a>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.PalletNo))
+                    {
+                        <div class="alert alert-info alert-session">
+                            <strong>Sesi Lanjut:</strong>
+                            <span class="badge bg-primary text-white ms-1">@Model.PalletNo</span>
+                            <span class="ms-2">Tujuan:</span>
+                            <span class="badge bg-info text-dark ms-1">@Model.Destination</span>
+                        </div>
+                    }
+                    <form asp-action="QuickScan" method="post" id="scanForm" autocomplete="off">
+                        @Html.AntiForgeryToken()
+                        <!-- TRANSPORTATION UNIT -->
+                        <div class="form-spacing">
+                            <label class="label-scan text-warning">Transportation Unit</label>
+                            <input asp-for="TransportationUnit" id="tuInput" list="tuList" class="form-control tu-input text-center"
+                                   placeholder="KETIK / PILIH TU" autocomplete="off" />
+                            <datalist id="tuList">
+                                @if (ViewBag.OpenTUs is List<ShippingPalletSystem.Models.TransportationUnit> openTUs)
+                                {
+                                    foreach (var tu in openTUs)
+                                    {
+                                        <option value="@tu.Code.Trim().ToUpper()"></option>
+                                    }
+                                }
+                            </datalist>
+                            <span asp-validation-for="TransportationUnit" class="text-danger"></span>
+                        </div>
+                        <!-- BADGE NO -->
+                        <div class="form-spacing">
+                            <label class="label-scan text-danger">Badge No</label>
+                            <input asp-for="BadgeNo" id="badgeInput" class="form-control scan-input badge-input text-center"
+                                   placeholder="SCAN BADGE OPERATOR DULU" autofocus />
+                            <span asp-validation-for="BadgeNo" class="text-danger"></span>
+                        </div>
+                        <!-- PALLET NO -->
+                        <div class="form-spacing">
+                            <label class="label-scan text-primary">Pallet No</label>
+                            <select asp-for="PalletNo" class="form-select scan-input fw-bold" id="palletSelect" style="text-align:center;">
+                                <option value="">-- Pilih / Buat Pallet Baru --</option>
+                                @if (Model.OpenPallets?.Any() == true)
+                                {
+                                    <optgroup label="Pallet Terbuka">
+                                        @foreach (var p in Model.OpenPallets)
+                                        {
+                                            var cnt = Model.PalletLotCounts?.GetValueOrDefault(p, 0) ?? 0;
+                                            <option value="@p" selected="@(p == Model.PalletNo)">@p (@cnt lot@(cnt == 1 ? "" : "s"))</option>
+                                        }
+                                    </optgroup>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.SuggestedNextPallet) &&
+                                                                (Model.OpenPallets == null || !Model.OpenPallets.Any()))
+                                {
+                                    <optgroup label="Buat Baru">
+                                        <option value="@Model.SuggestedNextPallet" class="text-success fw-bold">
+                                            @Model.SuggestedNextPallet ← Next
+                                        </option>
+                                    </optgroup>
+                                }
+                            </select>
+                            <span asp-validation-for="PalletNo" class="text-danger"></span>
+                        </div>
+                        <!-- DESTINATION -->
+                        <div class="form-spacing">
+                            <label class="label-scan text-info">Destination</label>
+                            <input asp-for="Destination" id="destinationInput" class="form-control scan-input destination-input text-center"
+                                   placeholder="SCAN DESTINATION DI SINI" autocomplete="off" />
+                            <span asp-validation-for="Destination" class="text-danger"></span>
+                        </div>
+                        <!-- LOT NO -->
+                        <div class="form-spacing">
+                            <label class="label-scan text-primary">Scan Lot No</label>
+                            <input asp-for="LotNo" id="lotInput" class="form-control scan-input lot-input text-center"
+                                   placeholder="SCAN LOT SEKARANG" />
+                            <span asp-validation-for="LotNo" class="text-danger"></span>
+                        </div>
+                        <!-- QTY BOX -->
+                        <div class="form-spacing">
+                            <label class="label-scan text-primary">Qty Box</label>
+                            <input type="number" asp-for="QtyBox" id="qtyBoxInput" class="form-control scan-input text-center"
+                                   placeholder="WAJIB ISI JUMLAH BOX" min="0" max="999" value="0" required />
+                            <span asp-validation-for="QtyBox" class="text-danger"></span>
+                            <small id="qtyBoxWarning" class="text-danger d-none fw-bold">⚠️ Qty Box harus lebih dari 0!</small>
+                        </div>
+                        <div class="text-center text-primary fw-bold mt-3 mb-2 small">
+                            <i class="bi bi-arrow-down-circle me-1"></i>
+                            Pilih TU → Scan Badge → Pilih Pallet → Scan Destination → Scan Lot → Qty → Enter
+                        </div>
+                        <button type="submit" class="btn btn-submit w-100 shadow-sm">
+                            <i class="bi bi-check-circle me-2"></i>SUBMIT LOADING
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIST ISI PALLET (KANAN) -->
+        <div class="col-12 col-md-6 list-col">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header list-header text-white d-flex justify-content-between align-items-center">
+                    <h4 class="fw-bold">
+                        Isi Pallet Saat Ini
+                        @if (!string.IsNullOrEmpty(Model.PalletNo))
+                        {
+                            <span class="badge bg-light text-dark ms-2">@Model.PalletNo</span>
+                        }
+                    </h4>
+                    <span id="lotCounter" class="badge bg-light text-dark">0 lots</span>
+                </div>
+                <div class="card-body p-0">
+                    <div id="lotContainer" class="list-scroll">
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-inbox" style="font-size: 2.5rem; opacity: 0.25;"></i>
+                            <p class="mt-3 mb-0">Pilih pallet untuk melihat isi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL KONFIRMASI TUTUP PALLET -->
+<div class="modal fade" id="closePalletModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h6 class="modal-title fw-bold">🔒 Tutup Pallet</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>Perhatian!</strong>
+                </div>
+                <p class="mb-0">
+                    Yakin ingin <strong>menutup pallet <span id="closePalletNoText"></span></strong>?<br>
+                    Setelah ditutup, pallet tidak bisa menerima lot baru lagi.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-warning btn-sm" id="btnConfirmClosePallet">
+                    <i class="bi bi-lock-fill me-1"></i>Ya, Tutup Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        // TOAST NOTIFICATION SYSTEM
+        function showToast(type, message) {
+            const toastContainer = document.createElement('div');
+            toastContainer.className = 'toast-notification';
+            const typeConfig = {
+                success: { headerClass: 'success', icon: 'bi-check-circle-fill', title: 'Berhasil!' },
+                error: { headerClass: 'error', icon: 'bi-x-circle-fill', title: 'Gagal!' },
+                warning: { headerClass: 'warning', icon: 'bi-exclamation-triangle-fill', title: 'Perhatian!' }
+            };
+            const config = typeConfig[type] || typeConfig.success;
+            toastContainer.innerHTML = `
+                <div class="toast-header-custom ${config.headerClass}">
+                    <div class="toast-title">
+                        <i class="bi ${config.icon}"></i>
+                        <span>${config.title}</span>
+                    </div>
+                    <button class="toast-close" onclick="this.closest('.toast-notification').remove()">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+                <div class="toast-body-custom">${message}</div>
+                <div class="toast-progress"><div class="toast-progress-bar"></div></div>
+            `;
+            document.body.appendChild(toastContainer);
+            setTimeout(() => {
+                toastContainer.classList.add('hiding');
+                setTimeout(() => toastContainer.remove(), 300);
+            }, 5000);
+        }
+
+        @if (TempData["Success"] != null)
+        {
+                <text>showToast('success', '@TempData["Success"]');</text>
+        }
+
+        // GLOBAL VARIABLES
+        const $tuInput = $('#tuInput');
+        const $badgeInput = $('#badgeInput');
+        const $palletSelect = $('#palletSelect');
+        const $destinationInput = $('#destinationInput');
+        const $lotInput = $('#lotInput');
+        const $qtyBoxInput = $('#qtyBoxInput');
+        const $container = $('#lotContainer');
+        const $counter = $('#lotCounter');
+        const $form = $('#scanForm');
+        let closePalletModal;
+        let currentClosePalletNo = null;
+        let updatePalletTimeout = null;
+        let currentPalletLots = [];
+
+        $(document).ready(function () {
+            closePalletModal = new bootstrap.Modal(document.getElementById('closePalletModal'));
+
+            const initialTU = $tuInput.val().trim();
+            const initialPallet = $palletSelect.val();
+            if (initialTU && initialPallet) {
+                loadLots();
+            }
+
+            if ($badgeInput.val().trim()) {
+                $palletSelect.focus();
+                if ($palletSelect.val() && $destinationInput.val().trim()) {
+                    $lotInput.focus();
+                }
+            } else {
+                $tuInput.focus();
+            }
+
+            $lotInput.on('blur change', validateLotNumber);
+            $qtyBoxInput.on('input change', function() {
+                const qty = parseInt($(this).val()) || 0;
+                if (qty <= 0) {
+                    $('#qtyBoxWarning').removeClass('d-none');
+                    $(this).addClass('border-danger');
+                } else {
+                    $('#qtyBoxWarning').addClass('d-none');
+                    $(this).removeClass('border-danger');
+                }
+            });
+
+            $tuInput.on('input change blur', function() {
+                clearTimeout(updatePalletTimeout);
+                updatePalletTimeout = setTimeout(updatePalletDropdown, 150);
+            });
+
+            setupAutoFlowScanning();
+            $palletSelect.on('change', loadLots);
+        });
+
+        function setupAutoFlowScanning() {
+            $tuInput.on('keypress', e => { if (e.which === 13) { e.preventDefault(); if ($(this).val().trim()) $badgeInput.focus().select(); } });
+            $badgeInput.on('keypress', e => { if (e.which === 13) { e.preventDefault(); if ($(this).val().trim()) { $palletSelect.focus(); showToast('success', '✓ Badge scanned'); } } });
+            $palletSelect.on('change', () => { if ($(this).val()) setTimeout(() => $destinationInput.focus().select(), 100); });
+            $destinationInput.on('keypress', e => { if (e.which === 13) { e.preventDefault(); if ($(this).val().trim()) { $lotInput.focus().select(); showToast('success', '✓ Destination scanned'); } } });
+            $lotInput.on('keypress', e => {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    if ($(this).val().trim() && validateLotNumber()) {
+                        $qtyBoxInput.focus().select();
+                        showToast('success', '✓ Lot scanned');
+                    } else {
+                        $(this).select();
+                    }
+                }
+            });
+            $qtyBoxInput.on('keypress', e => {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    const qty = parseInt($(this).val()) || 0;
+                    if (qty > 0) {
+                        $(this).addClass('border-success').removeClass('border-danger');
+                        $form.submit();
+                    } else {
+                        showToast('error', '❌ Qty Box harus lebih dari 0!');
+                        $(this).addClass('border-danger').select();
+                    }
+                }
+            });
+        }
+
+        function validateLotNumber() {
+            const lotNo = $lotInput.val().trim().toUpperCase();
+            const palletNo = $palletSelect.val();
+            const tuCode = $tuInput.val().trim().toUpperCase();
+            let cleanLotNo = lotNo.startsWith('1T') && lotNo.length > 2 ? lotNo.substring(2) : lotNo;
+
+            if (!lotNo || !palletNo) {
+                $lotInput.removeClass('border-danger border-success');
+                return true;
+            }
+
+            const isDuplicateLocal = currentPalletLots.some(lot => lot.lotNo.toUpperCase() === cleanLotNo);
+            if (isDuplicateLocal) {
+                $lotInput.addClass('border-danger').removeClass('border-success');
+                showToast('error', `❌ Lot "${cleanLotNo}" sudah ada di pallet ini!`);
+                return false;
+            }
+
+            if (tuCode && cleanLotNo) {
+                let isValid = true;
+                $.ajax({
+                    url: '/Loading/CheckLotInTU',
+                    type: 'GET',
+                    data: { lotNo: cleanLotNo, tuCode: tuCode, currentPalletNo: palletNo },
+                    async: false,
+                    dataType: 'json',
+                    success: res => {
+                        if (res.exists) {
+                            $lotInput.addClass('border-danger').removeClass('border-success');
+                            showToast('error', `❌ Lot "${cleanLotNo}" sudah ada di pallet ${res.existingPallet}!`);
+                            isValid = false;
+                        } else {
+                            $lotInput.removeClass('border-danger').addClass('border-success');
+                            isValid = true;
+                        }
+                    },
+                    error: () => {
+                        console.warn('Gagal cek duplikat lot');
+                        $lotInput.removeClass('border-danger').addClass('border-success');
+                        isValid = true;
+                    }
+                });
+                return isValid;
+            }
+
+            $lotInput.removeClass('border-danger').addClass('border-success');
+            return true;
+        }
+
+        function updatePalletDropdown() {
+            const tuCode = $tuInput.val().trim().toUpperCase();
+            if (!tuCode) {
+                $palletSelect.html('<option value="">-- Pilih / Buat Pallet Baru --</option>');
+                $container.html(`<div class="text-center text-muted py-5"><i class="bi bi-inbox" style="font-size: 2.5rem; opacity: 0.25;"></i><p class="mt-3 mb-0">Pilih pallet untuk melihat isi</p></div>`);
+                $counter.text('0 lots');
+                currentPalletLots = [];
+                return;
+            }
+
+            const currentPallet = $palletSelect.val();
+            $palletSelect.prop('disabled', true).html('<option value="">⏳ Loading...</option>');
+
+            $.ajax({
+                url: '/Loading/GetNextPalletForTU',
+                type: 'GET',
+                data: { tuCode: tuCode },
+                dataType: 'json',
+                success: data => {
+                    if (data.success) {
+                        $palletSelect.html('<option value="">-- Pilih / Buat Pallet Baru --</option>');
+                        let selectedPallet = null;
+
+                        if (data.openPallets?.length > 0) {
+                            let openGroup = '<optgroup label="Pallet Terbuka">';
+                            data.openPallets.forEach(palletNo => {
+                                const count = data.palletLotCounts[palletNo] || 0;
+                                openGroup += `<option value="${palletNo}">${palletNo} (${count} lot${count !== 1 ? 's' : ''})</option>`;
+                            });
+                            openGroup += '</optgroup>';
+                            $palletSelect.append(openGroup);
+
+                            selectedPallet = currentPallet && data.openPallets.includes(currentPallet) ? currentPallet : data.openPallets[0];
+                        }
+
+                        if ((!data.openPallets || !data.openPallets.length) && data.nextPallet) {
+                            $palletSelect.append(`
+                                <optgroup label="Buat Baru">
+                                    <option value="${data.nextPallet}" class="text-success fw-bold">${data.nextPallet} ← Next</option>
+                                </optgroup>
+                            `);
+                            selectedPallet = data.nextPallet;
+                        }
+
+                        $palletSelect.prop('disabled', false);
+                        if (selectedPallet) {
+                            $palletSelect.val(selectedPallet);
+                            loadLots();
+                        }
+                    } else {
+                        showToast('error', data.message || 'Gagal memuat data pallet');
+                        $palletSelect.html('<option value="">-- Error --</option>').prop('disabled', false);
+                    }
+                },
+                error: () => {
+                    showToast('error', 'Koneksi error!');
+                    $palletSelect.html('<option value="">-- Pilih / Buat Pallet Baru --</option>').prop('disabled', false);
+                }
+            });
+        }
+
+        function loadLots() {
+            const pallet = $palletSelect.val();
+            const tuCode = $tuInput.val().trim().toUpperCase();
+            if (!pallet) {
+                $container.html(`<div class="text-center text-muted py-5"><i class="bi bi-inbox" style="font-size: 2.5rem; opacity: 0.25;"></i><p class="mt-3 mb-0">Pilih pallet untuk melihat isi</p></div>`);
+                $counter.text('0 lots');
+                currentPalletLots = [];
+                return;
+            }
+
+            $container.html('<div class="text-center py-5"><div class="spinner-border text-primary" style="width:2.5rem;height:2.5rem;"></div><p class="mt-2 text-muted small">Loading...</p></div>');
+
+            $.ajax({
+                url: '/Loading/GetPalletLots',
+                type: 'GET',
+                data: { palletNo: pallet, tuCode: tuCode },
+                dataType: 'json',
+                timeout: 10000,
+                success: d => {
+                    if (d.error) {
+                        $container.html(`<div class="alert alert-danger m-3"><strong>Error!</strong><br>${d.message}</div>`);
+                        $counter.text('ERROR');
+                        showToast('error', d.message || 'Terjadi kesalahan');
+                        currentPalletLots = [];
+                        return;
+                    }
+
+                    if (d.isClosed) {
+                        $container.html(`<div class="alert alert-danger text-center m-3 py-3"><h5><i class="bi bi-lock-fill me-2"></i>PALLET ${pallet} SUDAH DITUTUP</h5><small>Ditutup oleh: ${d.closedBy || 'Unknown'}</small></div>`);
+                        $counter.text('CLOSED');
+                        showToast('warning', `Pallet ${pallet} sudah ditutup!`);
+                        currentPalletLots = [];
+                        return;
+                    }
+
+                    if (d.destination) $destinationInput.val(d.destination.trim());
+                    if (d.transportationUnit) $tuInput.val(d.transportationUnit.trim());
+
+                    const lots = d.lots || [];
+                    const totalBoxes = lots.reduce((sum, lot) => sum + (lot.qtyBox || 1), 0);
+                    const lotText = lots.length + ' lot' + (lots.length !== 1 ? 's' : '');
+                    $counter.text(lotText + (totalBoxes > 0 ? ' • ' + totalBoxes + ' box total' : ''));
+                    currentPalletLots = lots.map(lot => ({ lotNo: lot.lotNo.toUpperCase(), qtyBox: lot.qtyBox }));
+
+                    if (d.isNewPallet || lots.length === 0) {
+                        $container.html(`
+                            <div class="control-bar">
+                                <span class="badge bg-success text-white"><i class="bi bi-plus-circle me-1"></i>PALLET BARU</span>
+                                <button id="closeBtnLive" class="btn btn-danger btn-sm"><i class="bi bi-lock-fill me-1"></i>TUTUP PALLET</button>
+                            </div>
+                            <div class="text-center text-muted py-5">
+                                <i class="bi bi-inbox-stack" style="font-size:2.5rem;opacity:0.4;"></i>
+                                <p class="mt-3 mb-0">Pallet baru – siap untuk scan lot pertama</p>
+                            </div>
+                        `);
+                    } else {
+                        let html = `
+                            <div class="control-bar">
+                                <span class="badge" style="background:var(--primary);color:white;">
+                                    <i class="bi bi-unlock-fill me-1"></i>OPEN
+                                </span>
+                                <button id="closeBtnLive" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-lock-fill me-1"></i>TUTUP PALLET
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-compact table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Jam</th>
+                                            <th>Badge</th>
+                                            <th>Destination</th>
+                                            <th>Lot No</th>
+                                            <th>Qty Box</th>
+                                            <th>User</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>`;
+                        lots.forEach((lot, i) => {
+                            const isNew = i === lots.length - 1;
+                            const time = lot.checkOutTime ? lot.checkOutTime.substring(11, 16) : '-';
+                            const userName = lot.userName || 'N/A';
+                            const dest = d.destination || '-';
+                            const qtyBox = lot.qtyBox || 1;
+                            html += `<tr class="${isNew ? 'table-success' : ''}">
+                                <td class="text-center fw-bold">${i + 1}</td>
+                                <td class="text-center">${time}</td>
+                                <td><span class="badge bg-primary w-100">${lot.badgeNo}</span></td>
+                                <td class="text-muted small">${dest}</td>
+                                <td class="lot-column ${isNew ? 'fw-bold' : ''}">
+                                    ${lot.lotNo}${isNew ? ' <span class="badge bg-warning text-dark">NEW</span>' : ''}
+                                </td>
+                                <td class="text-center fw-bold text-primary">${qtyBox} box${qtyBox > 1 ? 'es' : ''}</td>
+                                <td class="text-muted small">${userName}</td>
+                            </tr>`;
+                        });
+                        html += `</tbody></table></div>`;
+                        $container.html(html);
+                    }
+
+                    setupCloseButtonLive(pallet);
+                    $container.scrollTop($container[0].scrollHeight);
+                },
+                error: xhr => {
+                    $container.html(`<div class="alert alert-danger m-3"><strong>Connection Error!</strong><br>Status: ${xhr.status}</div>`);
+                    $counter.text('ERROR');
+                    showToast('error', 'Koneksi error!');
+                    currentPalletLots = [];
+                }
+            });
+        }
+
+        function setupCloseButtonLive(pallet) {
+            $('#closeBtnLive').off('click').on('click', function () {
+                currentClosePalletNo = pallet;
+                $('#closePalletNoText').text(pallet);
+                closePalletModal.show();
+            });
+        }
+
+        $('#btnConfirmClosePallet').on('click', function () {
+            if (!currentClosePalletNo) return;
+            const $btn = $(this);
+            const pallet = currentClosePalletNo;
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Menutup...');
+
+            $.post('/Loading/ClosePallet', {
+                PalletNo: pallet,
+                __RequestVerificationToken: $('[name="__RequestVerificationToken"]').val()
+            })
+            .done(res => {
+                if (res.success) {
+                    closePalletModal.hide();
+                    showToast('success', res.message || 'Pallet berhasil ditutup!');
+                    setTimeout(() => {
+                        if (res.redirectToIndex) window.location.href = '/Loading/Index';
+                        else loadLots();
+                    }, 1500);
+                } else {
+                    closePalletModal.hide();
+                    showToast('error', res.message || 'Gagal menutup pallet');
+                    $btn.prop('disabled', false).html('<i class="bi bi-lock-fill me-1"></i>Ya, Tutup Sekarang');
+                }
+            })
+            .fail(() => {
+                closePalletModal.hide();
+                showToast('error', 'Koneksi error!');
+                $btn.prop('disabled', false).html('<i class="bi bi-lock-fill me-1"></i>Ya, Tutup Sekarang');
+            });
+            currentClosePalletNo = null;
+        });
+
+        $form.on('submit', function (e) {
+            e.preventDefault();
+            const qtyBox = parseInt($qtyBoxInput.val()) || 0;
+            if (qtyBox <= 0) {
+                showToast('error', '❌ Qty Box harus diisi dan lebih dari 0!');
+                $qtyBoxInput.focus().addClass('border-danger');
+                $('#qtyBoxWarning').removeClass('d-none');
+                return false;
+            }
+            if (!validateLotNumber()) {
+                $lotInput.focus();
+                return false;
+            }
+
+            const $btn = $(this).find('button[type="submit"]');
+            const originalHtml = $btn.html();
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Saving...');
+
+            $.post(this.action, $(this).serialize())
+                .done(res => {
+                    if (res.success) {
+                        showToast('success', res.message || 'Lot berhasil ditambahkan!');
+                        $lotInput.val('').removeClass('border-success border-danger').focus();
+                        $qtyBoxInput.val('0').removeClass('border-danger');
+                        $('#qtyBoxWarning').addClass('d-none');
+                        updatePalletDropdown();
+                    } else {
+                        showToast('error', res.message || 'Gagal submit');
+                        $lotInput.focus().select();
+                    }
+                })
+                .fail(() => showToast('error', 'Koneksi error!'))
+                .always(() => $btn.prop('disabled', false).html(originalHtml));
+        });
+    </script>
+}

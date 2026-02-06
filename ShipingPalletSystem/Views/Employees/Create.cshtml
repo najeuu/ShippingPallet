@@ -1,0 +1,151 @@
+﻿@model ShippingPalletSystem.Models.Employees
+@{
+    ViewData["Title"] = "Tambah Karyawan Baru";
+}
+
+<style>
+    :root {
+        --teal-primary: #0A8276;
+        --teal-dark: #08705f;
+        --teal-light: #e8f4f2;
+    }
+
+    .card-teal {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(10, 130, 118, 0.12);
+        overflow: hidden;
+        max-width: 520px; /* Batasi lebar maksimal biar nggak melebar */
+        margin: 0 auto; /* Tengah di layar */
+    }
+
+    .teal-header {
+        background: linear-gradient(135deg, var(--teal-primary), #06584d);
+        color: white;
+        padding: 0.8rem 1rem;
+        border-radius: 10px 10px 0 0;
+        font-size: 1.1rem;
+    }
+
+    .btn-teal {
+        background-color: var(--teal-primary);
+        border: none;
+        padding: 0.45rem 1.2rem;
+        font-size: 0.9rem;
+    }
+
+        .btn-teal:hover {
+            background-color: var(--teal-dark);
+        }
+
+    #badgeScan {
+        font-size: 1.1rem;
+        height: 58px;
+        background-color: var(--teal-light);
+        border: 2px dashed var(--teal-primary);
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.93rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .form-control {
+        font-size: 0.95rem;
+        padding: 0.5rem 0.8rem;
+    }
+
+    .small-muted {
+        font-size: 0.82rem;
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="card-teal">
+        <div class="teal-header text-center">
+            <h5 class="mb-0"><i class="bi bi-person-plus-fill me-2"></i>Tambah Karyawan</h5>
+        </div>
+
+        <div class="card-body p-3 p-md-4">
+            <form asp-action="Create" method="post" id="createForm">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3 text-center">
+                    <label class="form-label text-primary fw-semibold">Scan Badge Karyawan</label>
+                    <input type="text" id="badgeScan" class="form-control text-center fw-bold"
+                           placeholder="SCAN BADGE DI SINI" autofocus />
+                    <small class="text-muted d-block mt-1 small-muted">Nama otomatis terisi setelah scan</small>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="WindowsUserName" class="form-label">Windows Username</label>
+                    <input asp-for="WindowsUserName" class="form-control"
+                           placeholder="DOMAIN\\username" required />
+                    <span asp-validation-for="WindowsUserName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label">
+                        Nama Lengkap <span class="text-muted small-muted">(otomatis)</span>
+                    </label>
+                    <input asp-for="FullName" class="form-control" required />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="BadgeNo" class="form-label">
+                        Badge No <span class="text-muted small-muted">(otomatis)</span>
+                    </label>
+                    <input asp-for="BadgeNo" class="form-control bg-light" readonly />
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-teal text-white">
+                        <i class="bi bi-save me-1"></i>Simpan
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary ms-2">
+                        Batal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        const $badgeScan = $('#badgeScan');
+        const $fullName = $('#FullName');
+        const $badgeNo = $('#BadgeNo');
+
+        $badgeScan.on('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const badgeValue = $badgeScan.val().trim();
+                if (badgeValue) {
+                    $badgeNo.val(badgeValue);
+
+                    let name = badgeValue;
+                    const parts = badgeValue.split('-');
+                    if (parts.length > 1) {
+                        name = parts.slice(1).join('-').trim();
+                    }
+                    $fullName.val(name);
+
+                    $('#WindowsUserName').focus();
+                }
+                $badgeScan.val('');
+            }
+        });
+
+        $(document).ready(function () {
+            $badgeScan.focus();
+        });
+    </script>
+}

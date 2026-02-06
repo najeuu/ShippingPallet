@@ -1,0 +1,156 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Shipping Pallet System</title>
+
+    <!-- ✅ FAVICON - dari wwwroot/assets/img/ -->
+    <link rel="icon" type="image/x-icon" href="~/assets/img/logo.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/assets/img/logo-32x32.png" />
+
+    <!-- CSS -->
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/custom.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <!-- ✅ LOGO di Sidebar -->
+            <img src="~/assets/img/logo.jpeg" alt="Logo" class="brand-icon" style="width: 32px; height: 32px; object-fit: contain;">
+            <span class="brand-text">Shipping Pallet</span>
+        </div>
+        <nav class="mt-2">
+            <a asp-controller="Loading" asp-action="QuickScan"
+               class="nav-link @(Context.Request.Path.StartsWithSegments("/Loading/QuickScan") ? "active" : "")"
+               data-title="Quick Scan">
+                <i class="bi bi-qr-code-scan"></i>
+                <span class="nav-text">Quick Scan</span>
+            </a>
+            <a asp-controller="Loading" asp-action="Index"
+               class="nav-link @(Context.Request.Path.StartsWithSegments("/Loading") && !Context.Request.Path.StartsWithSegments("/Loading/QuickScan") ? "active" : "")"
+               data-title="All Loading">
+                <i class="bi bi-list-ul"></i>
+                <span class="nav-text">All Loading</span>
+            </a>
+            <a asp-controller="Report" asp-action="Index"
+               class="nav-link @(Context.Request.Path.StartsWithSegments("/Report") ? "active" : "")"
+               data-title="Reports">
+                <i class="bi bi-file-earmark-bar-graph"></i>
+                <span class="nav-text">Reports</span>
+            </a>
+            <!-- DROPDOWN SETTING - DENGAN CLASS 'open' OTOMATIS SAAT SUBMENU AKTIF -->
+            <div class="nav-item dropdown @(Context.Request.Path.StartsWithSegments("/Employees") || Context.Request.Path.StartsWithSegments("/TU") ? "open" : "")">
+                <a class="nav-link dropdown-toggle @(Context.Request.Path.StartsWithSegments("/Employees") || Context.Request.Path.StartsWithSegments("/TU") ? "active" : "")"
+                   data-title="Setting"
+                   id="settingDropdown"
+                   role="button"
+                   data-bs-toggle="dropdown"
+                   aria-expanded="false">
+                    <i class="bi bi-gear-fill"></i>
+                    <span class="nav-text">Setting</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-sidebar" aria-labelledby="settingDropdown">
+                    <li>
+                        <a asp-controller="Employees" asp-action="Index"
+                           class="dropdown-item @(Context.Request.Path.StartsWithSegments("/Employees") ? "active" : "")">
+                            <i class="bi bi-people-fill"></i>
+                            Master Data Staff
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="TU" asp-action="Index"
+                           class="dropdown-item @(Context.Request.Path.StartsWithSegments("/TU") ? "active" : "")">
+                            <i class="bi bi-truck"></i>
+                            Master Data TU
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+    <!-- MAIN CONTENT -->
+    <div class="main-content" id="mainContent">
+        <header class="bg-white shadow-sm border-bottom sticky-top">
+            <div class="container-fluid">
+                <div class="d-flex align-items-center justify-content-between py-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <button class="btn" id="toggleSidebar">
+                            <i class="bi bi-list"></i>
+                        </button>
+                        <h1 class="h5 mb-0 fw-bold text-dark">@ViewData["Title"]</h1>
+                    </div>
+                    <div class="user-greeting">
+                        <i class="bi bi-person-circle"></i>
+                        <span>Hello, <strong>@(User.Identity?.Name ?? "User")</strong></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <main>
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle sidebar
+        document.getElementById('toggleSidebar').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('mainContent').classList.toggle('expanded');
+        });
+        // AUTO OPEN DROPDOWN SETTING JIKA CLASS 'open' ADA (HALAMAN SUBMENU AKTIF)
+        document.addEventListener('DOMContentLoaded', function () {
+            const dropdown = document.querySelector('.nav-item.dropdown');
+            const menu = dropdown?.querySelector('.dropdown-menu-sidebar');
+            const toggle = dropdown?.querySelector('.dropdown-toggle');
+            const sidebar = document.getElementById('sidebar');
+            if (!dropdown || !menu || !toggle) return;
+            // Jika parent dropdown punya class 'open' → buka otomatis
+            if (dropdown.classList.contains('open')) {
+                dropdown.classList.add('show');
+                menu.style.display = 'block';
+                if (sidebar.classList.contains('collapsed')) {
+                    // Force posisi submenu di kanan saat collapsed
+                    menu.style.position = 'absolute';
+                    menu.style.left = '100%';
+                    menu.style.top = (toggle.offsetTop - 10) + 'px';
+                    menu.style.width = '220px';
+                    menu.style.background = 'rgba(30, 30, 30, 0.97)';
+                    menu.style.backdropFilter = 'blur(12px)';
+                    menu.style.borderRadius = '10px';
+                    menu.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.4)';
+                    menu.style.padding = '12px 0';
+                    menu.style.marginLeft = '12px';
+                    menu.style.border = '1px solid rgba(255,255,255,0.1)';
+                }
+            }
+            // Saat collapsed: klik toggle manual
+            toggle.addEventListener('click', function (e) {
+                if (sidebar.classList.contains('collapsed')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropdown.classList.toggle('show');
+                    menu.style.display = dropdown.classList.contains('show') ? 'block' : 'none';
+                }
+            });
+            // Stop propagation di menu
+            menu.addEventListener('click', e => e.stopPropagation());
+            // Tutup kalau klik luar
+            document.addEventListener('click', function (e) {
+                if (!dropdown.contains(e.target)) {
+                    if (!dropdown.classList.contains('open')) { // jangan tutup kalau halaman submenu aktif
+                        dropdown.classList.remove('show');
+                        if (sidebar.classList.contains('collapsed')) {
+                            menu.style.display = 'none';
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

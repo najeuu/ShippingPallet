@@ -1,0 +1,284 @@
+﻿@* @model ShippingPalletSystem.Models.Employees
+@{
+    ViewData["Title"] = "Edit Karyawan";
+}
+
+<style>
+    :root {
+        --teal-primary: #0A8276;
+        --teal-dark: #08705f;
+        --teal-light: #e8f4f2;
+    }
+
+    .card-teal {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(10, 130, 118, 0.12);
+        overflow: hidden;
+        max-width: 520px; /* Sama seperti Create: nggak melebar */
+        margin: 0 auto;
+    }
+
+    .teal-header {
+        background: linear-gradient(135deg, var(--teal-primary), #06584d);
+        color: white;
+        padding: 0.8rem 1rem;
+        border-radius: 10px 10px 0 0;
+        font-size: 1.1rem;
+    }
+
+    .btn-teal {
+        background-color: var(--teal-primary);
+        border: none;
+        padding: 0.45rem 1.2rem;
+        font-size: 0.9rem;
+    }
+
+        .btn-teal:hover {
+            background-color: var(--teal-dark);
+        }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.93rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .form-control {
+        font-size: 0.95rem;
+        padding: 0.5rem 0.8rem;
+    }
+
+    .form-check-label {
+        font-size: 0.93rem;
+    }
+
+    .small-muted {
+        font-size: 0.82rem;
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="card-teal">
+        <div class="teal-header text-center">
+            <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit: @Model.FullName</h5>
+        </div>
+
+        <div class="card-body p-3 p-md-4">
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-sm mb-3 py-2">
+                    <small>@TempData["Error"]</small>
+                </div>
+            }
+
+            <div asp-validation-summary="All" class="text-danger mb-3 small"></div>
+
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <!-- Windows Username (readonly) -->
+                <div class="mb-3">
+                    <label class="form-label">Windows Username</label>
+                    <input class="form-control bg-light" value="@Model.WindowsUserName" disabled />
+                    <input type="hidden" name="WindowsUserName" value="@Model.WindowsUserName" />
+                </div>
+
+                <!-- Nama Lengkap -->
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label">
+                        Nama Lengkap <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="FullName" class="form-control" required />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <!-- Badge No -->
+                <div class="mb-3">
+                    <label asp-for="BadgeNo" class="form-label">Badge No</label>
+                    <input asp-for="BadgeNo" class="form-control" />
+                    <span asp-validation-for="BadgeNo" class="text-danger"></span>
+                </div>
+
+                <!-- Status Aktif -->
+                <div class="mb-3 form-check">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsActive" class="form-check-label">
+                        Aktif (bisa scan loading)
+                    </label>
+                </div>
+
+                <!-- Role Admin -->
+                <div class="mb-3 form-check">
+                    <input asp-for="IsAdmin" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsAdmin" class="form-check-label">
+                        Admin (akses manajemen karyawan)
+                    </label>
+                </div>
+
+                <!-- Role Super Admin -->
+                <div class="mb-4 form-check">
+                    <input asp-for="IsSuperAdmin" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsSuperAdmin" class="form-check-label text-danger fw-bold">
+                        Super Admin (full akses)
+                    </label>
+                    <small class="text-muted d-block mt-1 small-muted">
+                        Bisa hapus karyawan & kelola Master TU permanen.
+                    </small>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-teal text-white">
+                        <i class="bi bi-save me-1"></i>Update
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary ms-2">
+                        Kembali
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+} *@
+
+@model ShippingPalletSystem.Models.Employees
+@{
+    ViewData["Title"] = "Edit Karyawan";
+}
+<style>
+    :root {
+        --teal-primary: #0A8276;
+        --teal-dark: #08705f;
+        --teal-light: #e8f4f2;
+    }
+
+    .card-teal {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(10, 130, 118, 0.12);
+        overflow: hidden;
+        max-width: 520px;
+        margin: 0 auto;
+    }
+
+    .teal-header {
+        background: linear-gradient(135deg, var(--teal-primary), #06584d);
+        color: white;
+        padding: 0.8rem 1rem;
+        border-radius: 10px 10px 0 0;
+        font-size: 1.1rem;
+    }
+
+    .btn-teal {
+        background-color: var(--teal-primary);
+        border: none;
+        padding: 0.45rem 1.2rem;
+        font-size: 0.9rem;
+    }
+
+        .btn-teal:hover {
+            background-color: var(--teal-dark);
+        }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.93rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .form-control {
+        font-size: 0.95rem;
+        padding: 0.5rem 0.8rem;
+    }
+
+    .form-check-label {
+        font-size: 0.93rem;
+    }
+
+    .small-muted {
+        font-size: 0.82rem;
+    }
+</style>
+<div class="container mt-4 mb-5">
+    <div class="card-teal">
+        <div class="teal-header text-center">
+            <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit: @Model.FullName</h5>
+        </div>
+        <div class="card-body p-3 p-md-4">
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-sm mb-3 py-2">
+                    <small>@TempData["Error"]</small>
+                </div>
+            }
+            <div asp-validation-summary="All" class="text-danger mb-3 small"></div>
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <!-- Windows Username (readonly) -->
+                <div class="mb-3">
+                    <label class="form-label">Windows Username</label>
+                    <input class="form-control bg-light" value="@Model.WindowsUserName" disabled />
+                    <input type="hidden" name="WindowsUserName" value="@Model.WindowsUserName" />
+                </div>
+                <!-- Nama Lengkap -->
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label">
+                        Nama Lengkap <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="FullName" class="form-control" required />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+                <!-- Badge No -->
+                <div class="mb-3">
+                    <label asp-for="BadgeNo" class="form-label">Badge No</label>
+                    <input asp-for="BadgeNo" class="form-control" />
+                    <span asp-validation-for="BadgeNo" class="text-danger"></span>
+                </div>
+                <!-- Status Aktif -->
+                <div class="mb-3 form-check">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsActive" class="form-check-label">
+                        Aktif (bisa scan loading)
+                    </label>
+                </div>
+                <!-- Role Leader -->
+                <div class="mb-3 form-check">
+                    <input asp-for="IsAdmin" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsAdmin" class="form-check-label text-success fw-semibold">
+                        Leader (akses manajemen karyawan)
+                    </label>
+                </div>
+                <!-- Role Admin -->
+                <div class="mb-4 form-check">
+                    <input asp-for="IsSuperAdmin" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsSuperAdmin" class="form-check-label text-danger fw-bold">
+                        Admin (full akses)
+                    </label>
+                    <small class="text-muted d-block mt-1 small-muted">
+                        Bisa hapus karyawan permanen & hak akses tertinggi.
+                    </small>
+                </div>
+                <div class="text-center">
+                    <button type="submit" class="btn btn-teal text-white">
+                        <i class="bi bi-save me-1"></i>Update
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary ms-2">
+                        Kembali
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,244 @@
+﻿@* @model ShippingPalletSystem.Models.Employees
+@{
+    ViewData["Title"] = "Hapus Karyawan";
+}
+
+<style>
+    :root {
+        --teal-primary: #0A8276;
+        --danger: #dc3545;
+        --danger-dark: #c82333;
+    }
+
+    .card-danger {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.18);
+        overflow: hidden;
+        max-width: 520px;
+        margin: 0 auto;
+    }
+
+    .header-danger {
+        background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+        color: white;
+        padding: 0.8rem 1rem;
+        border-radius: 10px 10px 0 0;
+        font-size: 1.1rem;
+    }
+
+    .btn-danger-custom {
+        background-color: var(--danger);
+        border: none;
+        padding: 0.45rem 1.2rem;
+        font-size: 0.9rem;
+    }
+
+        .btn-danger-custom:hover {
+            background-color: var(--danger-dark);
+        }
+
+    .form-label, .fw-bold {
+        font-size: 0.93rem;
+    }
+
+    .small-muted {
+        font-size: 0.82rem;
+    }
+
+    dl dt {
+        font-weight: 600;
+    }
+
+    dl dd {
+        margin-bottom: 0.5rem;
+    }
+
+    code {
+        font-size: 0.9rem;
+        background-color: #f1f1f1;
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="card-danger">
+        <div class="header-danger text-center">
+            <h5 class="mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i>Konfirmasi Hapus</h5>
+        </div>
+
+        <div class="card-body p-3 p-md-4">
+            <div class="alert alert-warning py-2 px-3 small-muted border border-danger mb-4">
+                <strong><i class="bi bi-exclamation-triangle-fill me-2"></i>Peringatan!</strong><br>
+                Karyawan yang pernah melakukan transaksi loading <strong>tidak dapat dihapus permanen</strong> demi integritas data.<br>
+                <small>Gunakan fitur Edit untuk menonaktifkan saja.</small>
+            </div>
+
+            <div class="bg-light p-3 rounded border">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 fw-bold">Nama</dt>
+                    <dd class="col-sm-8">@Model.FullName</dd>
+
+                    <dt class="col-sm-4 fw-bold">Username</dt>
+                    <dd class="col-sm-8"><code>@Model.WindowsUserName</code></dd>
+
+                    <dt class="col-sm-4 fw-bold">Badge No</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.BadgeNo) ? "-" : Model.BadgeNo)</dd>
+
+                    <dt class="col-sm-4 fw-bold">Status</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary") px-2 py-1">
+                            @(Model.IsActive ? "Aktif" : "Non-Aktif")
+                        </span>
+                    </dd>
+
+                    <dt class="col-sm-4 fw-bold">Role</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge px-2 py-1" style="background-color: var(--teal-primary);">
+                            @(Model.IsSuperAdmin ? "Super Admin" : Model.IsAdmin ? "Admin" : "Operator")
+                        </span>
+                    </dd>
+                </dl>
+            </div>
+
+            <div class="text-center mt-4">
+                <form asp-action="Delete" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger-custom text-white">
+                        <i class="bi bi-trash me-1"></i>Ya, Hapus
+                    </button>
+                </form>
+                <a asp-action="Index" class="btn btn-outline-secondary ms-2">
+                    <i class="bi bi-x-circle me-1"></i>Batal
+                </a>
+            </div>
+        </div>
+    </div>
+</div> *@
+
+@model ShippingPalletSystem.Models.Employees
+@{
+    ViewData["Title"] = "Hapus Karyawan";
+}
+<style>
+    :root {
+        --teal-primary: #0A8276;
+        --danger: #dc3545;
+        --danger-dark: #c82333;
+    }
+
+    .card-danger {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.18);
+        overflow: hidden;
+        max-width: 520px;
+        margin: 0 auto;
+    }
+
+    .header-danger {
+        background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+        color: white;
+        padding: 0.8rem 1rem;
+        border-radius: 10px 10px 0 0;
+        font-size: 1.1rem;
+    }
+
+    .btn-danger-custom {
+        background-color: var(--danger);
+        border: none;
+        padding: 0.45rem 1.2rem;
+        font-size: 0.9rem;
+    }
+
+        .btn-danger-custom:hover {
+            background-color: var(--danger-dark);
+        }
+
+    .form-label, .fw-bold {
+        font-size: 0.93rem;
+    }
+
+    .small-muted {
+        font-size: 0.82rem;
+    }
+
+    dl dt {
+        font-weight: 600;
+    }
+
+    dl dd {
+        margin-bottom: 0.5rem;
+    }
+
+    code {
+        font-size: 0.9rem;
+        background-color: #f1f1f1;
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+    }
+    /* Warna teks role - polos */
+    .role-operator {
+        color: #212529;
+    }
+
+    .role-leader {
+        color: #28a745;
+        font-weight: 600;
+    }
+
+    .role-admin {
+        color: #dc3545;
+        font-weight: 700;
+    }
+</style>
+<div class="container mt-4 mb-5">
+    <div class="card-danger">
+        <div class="header-danger text-center">
+            <h5 class="mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i>Konfirmasi Hapus</h5>
+        </div>
+        <div class="card-body p-3 p-md-4">
+            <div class="alert alert-warning py-2 px-3 small-muted border border-danger mb-4">
+                <strong><i class="bi bi-exclamation-triangle-fill me-2"></i>Peringatan!</strong><br>
+                Karyawan yang pernah melakukan transaksi loading <strong>tidak dapat dihapus permanen</strong> demi integritas data.<br>
+                <small>Gunakan fitur Edit untuk menonaktifkan saja.</small>
+            </div>
+            <div class="bg-light p-3 rounded border">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 fw-bold">Nama</dt>
+                    <dd class="col-sm-8">@Model.FullName</dd>
+                    <dt class="col-sm-4 fw-bold">Username</dt>
+                    <dd class="col-sm-8"><code>@Model.WindowsUserName</code></dd>
+                    <dt class="col-sm-4 fw-bold">Badge No</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.BadgeNo) ? "-" : Model.BadgeNo)</dd>
+                    <dt class="col-sm-4 fw-bold">Status</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary") px-2 py-1">
+                            @(Model.IsActive ? "Aktif" : "Non-Aktif")
+                        </span>
+                    </dd>
+                    <dt class="col-sm-4 fw-bold">Role</dt>
+                    <dd class="col-sm-8">
+                        <span class="@(Model.IsSuperAdmin ? "role-admin" : Model.IsAdmin ? "role-leader" : "role-operator")">
+                            @(Model.IsSuperAdmin ? "Admin" : Model.IsAdmin ? "Leader" : "Operator")
+                        </span>
+                    </dd>
+                </dl>
+            </div>
+            <div class="text-center mt-4">
+                <form asp-action="Delete" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger-custom text-white">
+                        <i class="bi bi-trash me-1"></i>Ya, Hapus
+                    </button>
+                </form>
+                <a asp-action="Index" class="btn btn-outline-secondary ms-2">
+                    <i class="bi bi-x-circle me-1"></i>Batal
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
